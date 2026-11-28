@@ -146,6 +146,13 @@ h2{font-family:Shrikhand,cursive;font-weight:400;font-size:30px;color:var(--char
 .toggle button small{display:block;font-family:"Courier Prime",monospace;font-size:11px;font-weight:400;opacity:.7}
 .toggle button.on{background:var(--tomato);color:var(--mozz)}
 
+.kinds{margin-top:16px;display:grid;gap:12px}
+.kind{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--flour);border:2px dashed rgba(42,25,18,.35);border-radius:14px;padding:10px 10px 10px 12px}
+.kind b{font-weight:800;font-size:17px;display:block}
+.kind small{font-family:"Courier Prime",monospace;font-size:12px;color:var(--steel);display:block;margin-top:2px}
+.num.sm{width:142px;flex:none;background:var(--mozz)}
+.num.sm button{width:40px;height:46px}
+.num.sm input{font-size:22px}
 .stamp{
   margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   border-top:2px dashed rgba(42,25,18,.3);padding-top:14px;
@@ -443,11 +450,13 @@ button:focus:not(:focus-visible){outline:none}
           <div class="num"><button data-step="L2:-1" aria-label="meno">−</button><input id="L2" type="number" inputmode="decimal" value="30"><button data-step="L2:1" aria-label="più">+</button></div>
         </div>
       </div>
-      <div class="toggle" id="fill">
-        <button data-div="2" class="on">Classica<small>L1×L2 / 2</small></button>
-        <button data-div="1.5">Chiena (ripiena)<small>L1×L2 / 1,5</small></button>
+      <div class="kinds">
+        <div class="kind"><div><b>Classiche</b><small id="kC"></small></div>
+          <div class="num sm"><button data-step="nC:-1" aria-label="meno classiche">−</button><input id="nC" type="number" inputmode="numeric" value="1" aria-label="Teglie classiche"><button data-step="nC:1" aria-label="più classiche">+</button></div></div>
+        <div class="kind"><div><b>Chiene <span style="font-weight:600;font-size:13px">(ripiene)</span></b><small id="kR"></small></div>
+          <div class="num sm"><button data-step="nR:-1" aria-label="meno ripiene">−</button><input id="nR" type="number" inputmode="numeric" value="0" aria-label="Teglie ripiene"><button data-step="nR:1" aria-label="più ripiene">+</button></div></div>
       </div>
-      <div class="stamp"><span>Impasto pe' teglia</span><strong id="perTray">600 g</strong></div>
+      <div class="stamp"><span id="perTrayL">Impasto totale</span><strong id="perTray">600 g</strong></div>
     </div>
     <button class="btn" data-next>Jammo nnanz' →</button>
   </section>
@@ -474,7 +483,7 @@ button:focus:not(:focus-visible){outline:none}
       <div class="chips" id="flourChips"></div>
     </div>
     <div class="board">
-      <div class="dial">
+      <div class="dial" id="countDial">
         <span class="lbl" id="countLbl">Numero di teglie</span>
         <div class="num"><button data-step="count:-1" aria-label="meno">−</button><input id="count" type="number" inputmode="numeric" value="3"><button data-step="count:1" aria-label="più">+</button></div>
       </div>
@@ -509,6 +518,7 @@ button:focus:not(:focus-visible){outline:none}
       <hr>
       <div class="row big"><span class="nm">Impasto totale</span><span class="dots"></span><span class="val" id="rT"></span></div>
       <div class="row"><span class="nm" id="rPerLbl">Pe' teglia</span><span class="dots"></span><span class="val" id="rP"></span></div>
+      <div class="row" id="rP2row"><span class="nm" id="rP2Lbl"></span><span class="dots"></span><span class="val" id="rP2"></span></div>
       <hr>
       <div class="bar" id="bar"></div>
       <div class="legend" id="legend"></div>
@@ -538,6 +548,8 @@ button:focus:not(:focus-visible){outline:none}
   const $ = id => document.getElementById(id);
   const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:68, yeast:1, salt:2.7, step:1 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('impastatrice')||'{}')); } catch(e){}
+  if(S.nC==null || S.nR==null){ const c=S.countT||1; S.nC = S.div===1.5?0:c; S.nR = S.div===1.5?c:0; }
+  const tegliaTxt=(c,r)=>[c?`${c} classic${c===1?'a':'he'}`:'', r?`${r} chien${r===1?'a':'e'}`:''].filter(Boolean).join(' + ');
   const save = () => { try { localStorage.setItem('impastatrice', JSON.stringify(S)); } catch(e){} };
 
   const fmt = (n, d=0) => n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -569,12 +581,13 @@ button:focus:not(:focus-visible){outline:none}
   $('restart').addEventListener('click',()=>{ S.type=null; maxReached=1; go(1); });
 
   /* ---------- steppers ---------- */
-  const limits = { L1:[5,200], L2:[5,200], ball:[100,600], count:[1,99] };
+  const limits = { L1:[5,200], L2:[5,200], ball:[100,600], count:[1,99], nC:[0,99], nR:[0,99] };
   function getVal(key){ return key==='count' ? (S.type==='teglia'?S.countT:S.countN) : S[key]; }
   function setVal(key,v){
     const [lo,hi]=limits[key]; if(isNaN(v)) return;
     v=Math.min(hi,Math.max(lo,v));
     if(key==='count'){ if(S.type==='teglia') S.countT=Math.round(v); else S.countN=Math.round(v); }
+    else if(key==='nC'||key==='nR'){ S[key]=Math.round(v); if(S.nC+S.nR<1) S[key]=1; }
     else S[key]=v;
     render();
   }
@@ -602,11 +615,10 @@ button:focus:not(:focus-visible){outline:none}
   document.addEventListener('pointerleave',stopHold);
   document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('pointerleave',stopHold));
 
-  ['L1','L2','ball','count'].forEach(k=>{
+  ['L1','L2','ball','count','nC','nR'].forEach(k=>{
     $(k).addEventListener('change',e=>setVal(k, parseFloat(e.target.value.replace(',','.'))));
   });
 
-  $('fill').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ S.div=+b.dataset.div; render(); }));
 
   const presets=[230,250,260,280,300,330];
   presets.forEach(p=>{
@@ -623,12 +635,13 @@ button:focus:not(:focus-visible){outline:none}
 
   /* ---------- compute ---------- */
   function compute(){
-    const per = S.type==='teglia' ? (S.L1*S.L2)/S.div : S.ball;
-    const n = S.type==='teglia' ? S.countT : S.countN;
-    const total = per*n;
+    const pc=(S.L1*S.L2)/2, pr=(S.L1*S.L2)/1.5;
+    const per = S.type==='teglia' ? (S.nC?pc:pr) : S.ball;
+    const n = S.type==='teglia' ? S.nC+S.nR : S.countN;
+    const total = S.type==='teglia' ? S.nC*pc+S.nR*pr : per*n;
     const h=S.hyd/100, s=S.salt/100, y=S.yeast/100;
     const flour = total/(1+h+s+y);
-    return { per, n, total, flour, water:flour*h, salt:flour*s, yeast:flour*y };
+    return { per, pc, pr, n, total, flour, water:flour*h, salt:flour*s, yeast:flour*y };
   }
 
   function hydHint(h){
@@ -640,9 +653,10 @@ button:focus:not(:focus-visible){outline:none}
   }
 
   function syncRecipe(){
-    $('countLbl').textContent = S.type==='teglia' ? 'Quante teglie?' : 'Quanti panetti?';
+    $('countLbl').textContent = 'Quanti panetti?';
+    $('countDial').style.display = S.type==='teglia' ? 'none' : '';
     $('s3sub').textContent = S.type==='teglia'
-      ? `Teglia ${fmt(S.L1)}×${fmt(S.L2)} cm, ${S.div===2?'classica':'chiena'}.`
+      ? `Teglia ${fmt(S.L1)}×${fmt(S.L2)} cm: ${tegliaTxt(S.nC,S.nR)}.`
       : `Panetti 'e ${fmt(S.ball)} g. Comme Dio comanda.`;
   }
 
@@ -650,11 +664,14 @@ button:focus:not(:focus-visible){outline:none}
     // step 2 teglia
     $('L1').value=S.L1; $('L2').value=S.L2; $('ball').value=S.ball;
     $('count').value = S.type==='teglia'?S.countT:S.countN;
-    $('fill').querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.dataset.div===S.div));
+    $('nC').value=S.nC; $('nR').value=S.nR;
+    $('kC').textContent=`L1×L2 / 2 · ${g(S.L1*S.L2/2)} l'una`;
+    $('kR').textContent=`L1×L2 / 1,5 · ${g(S.L1*S.L2/1.5)} l'una`;
     const maxW=230, maxH=150, sc=Math.min(maxW/Math.max(S.L1,1), maxH/Math.max(S.L2,1));
     $('tray').style.width=(S.L1*sc)+'px'; $('tray').style.height=(S.L2*sc)+'px';
     $('dimW').textContent=fmt(S.L1)+' cm'; $('dimH').textContent=fmt(S.L2)+' cm';
-    $('perTray').textContent = g(S.L1*S.L2/S.div);
+    $('perTray').textContent = g(S.nC*S.L1*S.L2/2 + S.nR*S.L1*S.L2/1.5);
+    $('perTrayL').textContent = `Impasto totale (${S.nC+S.nR} ${S.nC+S.nR===1?'teglia':'teglie'})`;
     document.querySelectorAll('.ball').forEach(b=>b.classList.toggle('on', +b.dataset.w===S.ball));
 
     // sliders
@@ -669,7 +686,7 @@ button:focus:not(:focus-visible){outline:none}
     syncRecipe();
     const r=compute();
     $('tMeta').textContent = S.type==='teglia'
-      ? `${r.n} ${r.n===1?'teglia':'teglie'} · ${fmt(S.L1)}×${fmt(S.L2)} · idr. ${fmt(S.hyd)}%`
+      ? `${tegliaTxt(S.nC,S.nR)} · ${fmt(S.L1)}×${fmt(S.L2)} · idr. ${fmt(S.hyd)}%`
       : `${r.n} ${r.n===1?'panetto':'panetti'} · ${fmt(S.ball)} g · idr. ${fmt(S.hyd)}%`;
     $('rF').textContent=g(r.flour);
     $('rW').textContent=g(r.water);
@@ -677,8 +694,13 @@ button:focus:not(:focus-visible){outline:none}
     $('rY').textContent=gy(r.yeast);
     $('rYd').textContent=gy(r.yeast/3);
     $('rT').textContent=g(r.total);
-    $('rPerLbl').textContent = S.type==='teglia'?"Pe' teglia":"Pe' panetto";
-    $('rP').textContent=g(r.per);
+    if(S.type==='teglia'){
+      const rows=[]; if(S.nC) rows.push(["Pe' teglia classica",r.pc]); if(S.nR) rows.push(["Pe' teglia chiena",r.pr]);
+      $('rPerLbl').textContent=rows[0][0]; $('rP').textContent=g(rows[0][1]);
+      $('rP2row').style.display = rows[1]?'':'none'; if(rows[1]){ $('rP2Lbl').textContent=rows[1][0]; $('rP2').textContent=g(rows[1][1]); }
+    } else {
+      $('rPerLbl').textContent="Pe' panetto"; $('rP').textContent=g(r.per); $('rP2row').style.display='none';
+    }
     $('tFlour').textContent = S.flour ? 'Farina: '+S.flour : '';
     if(document.activeElement!==$('flour')) $('flour').value=S.flour||'';
 
@@ -691,7 +713,7 @@ button:focus:not(:focus-visible){outline:none}
   $('copy').addEventListener('click',async()=>{
     const r=compute();
     const head = S.type==='teglia'
-      ? `Pizza in teglia — ${r.n} × ${fmt(S.L1)}×${fmt(S.L2)} cm (${S.div===2?'classica':'ripiena'})`
+      ? `Pizza in teglia ${fmt(S.L1)}×${fmt(S.L2)} cm — ${tegliaTxt(S.nC,S.nR)}`
       : `Pizza napoletana — ${r.n} panetti da ${fmt(S.ball)} g`;
     const txt=`${head}
 ${S.flour?'Farina: '+S.flour+'\n':''}Idratazione ${fmt(S.hyd)}% · Sale ${fmt(S.salt,1)}% · Lievito ${fmt(S.yeast,2)}%
@@ -701,14 +723,14 @@ Acqua: ${g(r.water)}
 Sale: ${gy(r.salt)}
 Lievito fresco: ${gy(r.yeast)} (secco ${gy(r.yeast/3)})
 
-Impasto totale: ${g(r.total)} — ${g(r.per)} ${S.type==='teglia'?'per teglia':'per panetto'}`;
+Impasto totale: ${g(r.total)} — ${S.type==='teglia' ? [S.nC?`classica ${g(r.pc)} l'una`:'', S.nR?`chiena ${g(r.pr)} l'una`:''].filter(Boolean).join(', ') : g(r.per)+' per panetto'}`;
     let ok=false;
     try{ await navigator.clipboard.writeText(txt); ok=true; }catch(e){}
     const t=$('toast'); t.textContent= ok?'Copiata! Mo\' mannala a mammà':'Ccà nun se po\' copià';
     t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800);
   });
 
-  window.PZ = { S, render, go, compute, g, gy, fmt, setMax:v=>{maxReached=v}, toast:(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);} };
+  window.PZ = { S, tegliaTxt, render, go, compute, g, gy, fmt, setMax:v=>{maxReached=v}, toast:(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);} };
   // init
   if(S.type && S.step>1){ maxReached=S.step; } else { S.step=1; }
   render();
@@ -953,7 +975,7 @@ $('saveRec').addEventListener('click',async()=>{
   if(!S.type) return;
   if(mode==='loading'||mode==='db-loading'){ PZ.toast("Aspè nu mumento, sto arapenno 'o quaderno…"); return; }
   const rec={ kind:'ricetta', createdAt:Date.now(), type:S.type, L1:S.L1, L2:S.L2, div:S.div, ball:S.ball,
-    count: S.type==='teglia'?S.countT:S.countN, hyd:S.hyd, yeast:S.yeast, salt:S.salt, flour:(S.flour||'').slice(0,80),
+    count: S.type==='teglia'?S.nC+S.nR:S.countN, nC:S.nC, nR:S.nR, hyd:S.hyd, yeast:S.yeast, salt:S.salt, flour:(S.flour||'').slice(0,80),
     res:{ flour:Math.round(r.flour), water:Math.round(r.water), salt:+r.salt.toFixed(1), yeast:+r.yeast.toFixed(1), total:Math.round(r.total), per:Math.round(r.per) },
     notes:'', tags:[], rating:0, photos:[] };
   play('sizzle'); setTimeout(()=>play('ding'),900);
@@ -968,7 +990,8 @@ function bump(){ const b=$('bBook'); b.animate([{transform:'scale(1)'},{transfor
    ===================================================== */
 const DT = new Intl.DateTimeFormat('it-IT',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 let openId=null;
-const title = r => r.type==='teglia' ? `Teglia ${PZ.fmt(r.L1)}×${PZ.fmt(r.L2)} · ×${r.count}` : `Napoletana · ${r.count} × ${PZ.fmt(r.ball)} g`;
+const tc = r => r.nC!=null ? [r.nC|0, r.nR|0] : (r.div===1.5 ? [0, r.count|0] : [r.count|0, 0]);
+const title = r => r.type==='teglia' ? `Teglia ${PZ.fmt(r.L1)}×${PZ.fmt(r.L2)} · ${PZ.tegliaTxt(...tc(r))}` : `Napoletana · ${r.count} × ${PZ.fmt(r.ball)} g`;
 const desc = r => `${r.hyd}% idr · ${PZ.fmt(r.yeast,2)}% liev · ${PZ.fmt(r.salt,1)}% sale${r.flour?' · '+r.flour:''}`;
 const SLICE = `<svg viewBox="0 0 40 40"><path d="M20 4 L36 34 Q20 40 4 34 Z" fill="#e2a34f" stroke="#2a1912" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 31 Q20 36 32 31 L20 9Z" fill="#c3311b"/><circle cx="19" cy="22" r="3" fill="#fffbf2"/><circle cx="24" cy="29" r="2.4" fill="#fffbf2"/><circle cx="15" cy="29" r="2" fill="#2e5b36"/></svg>`;
 const MINI = t => t==='teglia'
@@ -1029,7 +1052,7 @@ function renderDetail(r){
     <div class="det-card">
       <div class="dt">${esc(DT.format(new Date(r.createdAt||0)))}</div>
       <h4>${esc(title(r))}</h4>
-      <div class="ds" style="font-size:13px;color:var(--steel);margin-bottom:8px">${esc(desc(r))}${r.type==='teglia'?(r.div===1.5?' · ripiena':' · classica'):''}</div>
+      <div class="ds" style="font-size:13px;color:var(--steel);margin-bottom:8px">${esc(desc(r))}</div>
       <div class="row"><span class="nm">Farina</span><span class="dots"></span><span class="val">${esc(PZ.g(+R.flour||0))}</span></div>
       <div class="row"><span class="nm">Acqua</span><span class="dots"></span><span class="val">${esc(PZ.g(+R.water||0))}</span></div>
       <div class="row"><span class="nm">Sale</span><span class="dots"></span><span class="val">${esc(PZ.gy(+R.salt||0))}</span></div>
@@ -1067,7 +1090,7 @@ function renderDetail(r){
   if($('dAdd')) $('dAdd').onclick=()=>{ $('fileIn').dataset.id=r.id; $('fileIn').click(); };
   $('dUse').onclick=()=>{
     const S=PZ.S; Object.assign(S,{type:r.type,L1:r.L1,L2:r.L2,div:r.div,ball:r.ball,hyd:r.hyd,yeast:r.yeast,salt:r.salt,flour:r.flour||''});
-    if(r.type==='teglia') S.countT=r.count; else S.countN=r.count;
+    if(r.type==='teglia'){ const [c,x]=tc(r); S.nC=c; S.nR=x; if(c+x<1) S.nC=1; } else S.countN=r.count;
     PZ.setMax(3); PZ.render(); syncChips(); closeDrawer(); PZ.go(3); play('slap'); PZ.toast('Rifacimmola! Ricetta caricata');
   };
   $('dDel').onclick=()=>ask("Jettà 'a ricetta?","Se ne vanno pure appunti e foto. Nun se torna arrete.",()=>{ play('tear'); delRec(r.id); openId=null; renderDrawer(); });
