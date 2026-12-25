@@ -96,11 +96,11 @@ h2{font-family:Shrikhand,cursive;font-weight:400;font-size:30px;color:var(--char
 .lbl{font-family:"Courier Prime",monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--steel);margin-bottom:8px;display:block}
 
 /* tray drawing */
-.tray-stage{display:flex;justify-content:center;align-items:center;min-height:170px;margin:4px 0 14px}
+.tray-stage{display:flex;justify-content:center;align-items:center;height:262px;padding:26px 50px 4px 0;margin:4px 0 14px}
 .tray{
   background:linear-gradient(145deg,#6d6764,#3a3533);border-radius:10px;padding:9px;
   box-shadow:inset 0 0 0 2px #2b2725, 4px 6px 0 rgba(42,25,18,.25);
-  transition:width .25s,height .25s;position:relative;
+  transition:width .25s,height .25s;position:relative;flex:none;
 }
 .tray .dough{
   width:100%;height:100%;border-radius:5px;
@@ -199,6 +199,11 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border:0;background:u
 .water input[type=range]{--fillc:#3d7fb0}
 .salt input[type=range]{--fillc:#9a948c}
 .yeast input[type=range]{--fillc:#c9a24a}
+.oil input[type=range]{--fillc:#8a9a2b}
+.biga input[type=range]{--fillc:#d99a3c}
+.toggle.solo{margin-top:0}
+#bigaOpts{margin-top:20px}
+.row-h{font-family:Caveat,cursive;font-weight:700;font-size:23px;line-height:1.1;color:var(--tomato);margin:12px 0 4px}
 
 .btn{
   display:block;width:100%;border:3px solid var(--char);border-radius:999px;background:var(--tomato);color:var(--mozz);
@@ -502,6 +507,31 @@ button:focus:not(:focus-visible){outline:none}
         <input type="range" id="salt" min="1.5" max="3.5" step="0.1" value="2.7">
         <div class="hint">'ncoppa 'a farina, no 'ncopp' 'e ferite</div>
       </div>
+      <div class="dial oil">
+        <div class="dial-top"><span class="lbl">Olio</span><output id="oO">3,0<small>%</small></output></div>
+        <input type="range" id="oil" min="0" max="20" step="0.5" value="3" aria-label="Olio">
+        <div class="hint" id="oHint"></div>
+      </div>
+    </div>
+
+    <div class="board">
+      <span class="lbl">Comme 'o faje st'impasto?</span>
+      <div class="toggle solo" id="bigaTgl">
+        <button data-biga="0" aria-pressed="true">Diretto<small>tutto 'nzieme</small></button>
+        <button data-biga="1" aria-pressed="false">Cu 'a biga<small>'a sera primma</small></button>
+      </div>
+      <div id="bigaOpts" hidden>
+        <div class="dial biga">
+          <div class="dial-top"><span class="lbl">Farina 'int' 'a biga</span><output id="oB"></output></div>
+          <input type="range" id="bigaP" min="10" max="100" step="5" aria-label="Percentuale di farina nella biga">
+          <div class="hint" id="bHint"></div>
+        </div>
+        <div class="dial water">
+          <div class="dial-top"><span class="lbl">Acqua d' 'a biga</span><output id="oBH"></output></div>
+          <input type="range" id="bigaH" min="40" max="60" step="1" aria-label="Idratazione della biga">
+          <div class="hint" id="bhHint"></div>
+        </div>
+      </div>
     </div>
 
     <div class="ticket-wrap"><div class="ticket" id="ticket">
@@ -513,8 +543,10 @@ button:focus:not(:focus-visible){outline:none}
       <div class="row"><span class="nm">Farina</span><span class="dots"></span><span class="val" id="rF"></span></div>
       <div class="row"><span class="nm">Acqua</span><span class="dots"></span><span class="val" id="rW"></span></div>
       <div class="row"><span class="nm">Sale</span><span class="dots"></span><span class="val" id="rS"></span></div>
+      <div class="row" id="rOrow"><span class="nm">Olio</span><span class="dots"></span><span class="val" id="rO"></span></div>
       <div class="row"><span class="nm">Lievito fresco</span><span class="dots"></span><span class="val" id="rY"></span></div>
       <div class="row"><span class="nm"><em>o secco (si proprio…)</em></span><span class="dots"></span><span class="val" id="rYd" style="opacity:.7"></span></div>
+      <div id="rBiga"></div>
       <hr>
       <div class="row big"><span class="nm">Impasto totale</span><span class="dots"></span><span class="val" id="rT"></span></div>
       <div class="row"><span class="nm" id="rPerLbl">Pe' teglia</span><span class="dots"></span><span class="val" id="rP"></span></div>
@@ -531,7 +563,7 @@ button:focus:not(:focus-visible){outline:none}
     <button class="btn ghost" id="restart">↺ Accummincia 'a capo</button>
   </section>
 
-  <footer><div class="tiles"></div><b>Fatto a Napule cu 'o core (e cu 'a calcolatrice)</b>Farina = impasto ÷ (1 + idratazione + sale + lievito)<br>Nisciuna ananas è stata usata pe' fà st'app.<br>Mietti st'app 'ncoppa 'a schermata Home: Condividi → Aggiungi a Home.</footer>
+  <footer><div class="tiles"></div><b>Fatto a Napule cu 'o core (e cu 'a calcolatrice)</b>Farina = impasto ÷ (1 + idratazione + sale + lievito + olio)<br>Nisciuna ananas è stata usata pe' fà st'app.<br>Mietti st'app 'ncoppa 'a schermata Home: Condividi → Aggiungi a Home.</footer>
 </div>
 <div class="toast" id="toast">Ricetta copiata!</div>
 <div class="scrim" id="scrim"></div>
@@ -546,15 +578,19 @@ button:focus:not(:focus-visible){outline:none}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:68, yeast:1, salt:2.7, step:1 };
+  const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:68, yeast:1, salt:2.7, oilT:3, oilN:0, biga:false, bigaP:50, bigaH:45, step:1 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('impastatrice')||'{}')); } catch(e){}
   if(S.nC==null || S.nR==null){ const c=S.countT||1; S.nC = S.div===1.5?0:c; S.nR = S.div===1.5?c:0; }
   const tegliaTxt=(c,r)=>[c?`${c} classic${c===1?'a':'he'}`:'', r?`${r} chien${r===1?'a':'e'}`:''].filter(Boolean).join(' + ');
+  // l'olio ha un valore suo per tipo: in teglia di solito ci va, nella napoletana no
+  const oilKey = () => S.type==='teglia' ? 'oilT' : 'oilN';
   const save = () => { try { localStorage.setItem('impastatrice', JSON.stringify(S)); } catch(e){} };
 
   const fmt = (n, d=0) => n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d});
   const g = (n) => n >= 1000 ? fmt(n/1000, 2) + ' kg' : fmt(n) + ' g';
   const gy = (n) => n < 100 ? fmt(n, 1) + ' g' : fmt(n) + ' g';
+
+  window.addEventListener('resize',()=>render());
 
   /* ---------- navigation ---------- */
   const sections = { 1:'s1', 2:()=> S.type==='teglia'?'s2t':'s2n', 3:'s3' };
@@ -569,6 +605,7 @@ button:focus:not(:focus-visible){outline:none}
       b.classList.toggle('done', k<n);
       b.disabled = !(k<=n || (S.type && k<=3 && k<=maxReached));
     });
+    if(n===2) render(); // ora il riquadro ha una larghezza misurabile
     if(n===3) syncRecipe();
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -631,6 +668,9 @@ button:focus:not(:focus-visible){outline:none}
   /* ---------- sliders ---------- */
   const rng = { hyd:'hyd', yeast:'yeast', salt:'salt' };
   Object.keys(rng).forEach(k=>$(k).addEventListener('input',e=>{S[k]=+e.target.value; render();}));
+  $('oil').addEventListener('input',e=>{ S[oilKey()]=+e.target.value; render(); });
+  ['bigaP','bigaH'].forEach(k=>$(k).addEventListener('input',e=>{ S[k]=+e.target.value; render(); }));
+  document.querySelectorAll('[data-biga]').forEach(b=>b.addEventListener('click',()=>{ S.biga=b.dataset.biga==='1'; render(); }));
   function paint(el){ const p=(el.value-el.min)/(el.max-el.min)*100; el.style.setProperty('--p',p+'%'); }
 
   /* ---------- compute ---------- */
@@ -639,10 +679,27 @@ button:focus:not(:focus-visible){outline:none}
     const per = S.type==='teglia' ? (S.nC?pc:pr) : S.ball;
     const n = S.type==='teglia' ? S.nC+S.nR : S.countN;
     const total = S.type==='teglia' ? S.nC*pc+S.nR*pr : per*n;
-    const h=S.hyd/100, s=S.salt/100, y=S.yeast/100;
-    const flour = total/(1+h+s+y);
-    return { per, pc, pr, n, total, flour, water:flour*h, salt:flour*s, yeast:flour*y };
+    const h=S.hyd/100, s=S.salt/100, y=S.yeast/100, o=S[oilKey()]/100;
+    const flour = total/(1+h+s+y+o);
+    const R={ per, pc, pr, n, total, flour, water:flour*h, salt:flour*s, yeast:flour*y, oil:flour*o, oilPct:S[oilKey()], biga:null };
+    if(S.biga){
+      // la biga prende farina, acqua e lievito dal totale: l'impasto pesa sempre uguale
+      const bf=flour*S.bigaP/100, want=bf*S.bigaH/100;
+      const bw=Math.min(want, R.water), by=Math.min(bf*BIGA_Y, R.yeast);
+      R.biga={ pct:S.bigaP, hyd:bw/bf*100, capped:want>R.water+1e-6, flour:bf, water:bw, yeast:by };
+    }
+    return R;
   }
+  const BIGA_Y=.01; // lievito fresco: 1% della farina della biga
+  // righe [nome, dose] per biga e rinfresco; b = {flour,water,yeast} della biga, R = totali
+  function bigaRows(b,R){
+    const z=v=>v>.05, one=[['Farina',g(b.flour)],['Acqua',g(b.water)],['Lievito fresco',gy(b.yeast)]];
+    const two=[]; const f=R.flour-b.flour, w=R.water-b.water, y=R.yeast-b.yeast;
+    if(f>.5) two.push(['Farina',g(f)]); if(w>.5) two.push(['Acqua',g(w)]);
+    two.push(['Sale',gy(R.salt)]); if(z(R.oil)) two.push(['Olio',gy(R.oil)]); if(z(y)) two.push(['Lievito fresco',gy(y)]);
+    return [["'A biga (primma)",one],["'O rinfresco (doppo)",two]];
+  }
+  const bigaHTML=(b,R)=>bigaRows(b,R).map(([t,rows])=>`<hr><div class="row-h">${t}</div>`+rows.map(([n,v])=>`<div class="row"><span class="nm">${n}</span><span class="dots"></span><span class="val">${v}</span></div>`).join('')).join('');
 
   function hydHint(h){
     if(h<58) return "Tuosta comme 'a capa 'e zi' Peppe";
@@ -650,6 +707,13 @@ button:focus:not(:focus-visible){outline:none}
     if(h<72) return "Morbida comme nu vaso 'e mammà";
     if(h<80) return "Alveolata: mo' si nu pizzaiuolo overo";
     return "Acqua assaje: ce vo' 'a barca e na farina forte";
+  }
+
+  function oilHint(o){
+    if(!o) return S.type==='teglia' ? "Senza uoglio? E comme se stacca?" : "Niente uoglio: 'a napoletana vera è accussì";
+    if(o<=3) return "Nu filo d'uoglio, chello bbuono";
+    if(o<=6) return "Bella 'nzevata: croccante sotto";
+    return "Chesta è fritta, no 'nfurnata";
   }
 
   function syncRecipe(){
@@ -667,8 +731,11 @@ button:focus:not(:focus-visible){outline:none}
     $('nC').value=S.nC; $('nR').value=S.nR;
     $('kC').textContent=`L1×L2 / 2 · ${g(S.L1*S.L2/2)} l'una`;
     $('kR').textContent=`L1×L2 / 1,5 · ${g(S.L1*S.L2/1.5)} l'una`;
-    const maxW=230, maxH=150, sc=Math.min(maxW/Math.max(S.L1,1), maxH/Math.max(S.L2,1));
-    $('tray').style.width=(S.L1*sc)+'px'; $('tray').style.height=(S.L2*sc)+'px';
+    // ogni lato si disegna per conto suo: allungarne uno non accorcia mai l'altro.
+    // Proporzionale fino a 50 cm, poi cresce sempre meno per restare nel riquadro.
+    const room=$('tray').parentElement.clientWidth, maxPx=Math.min(230, room?room-50:230), k=maxPx/230;
+    const side=cm=>k*(cm<=50 ? cm*4 : 200+30*(1-Math.exp(-(cm-50)*4/30)));
+    $('tray').style.width=side(S.L1)+'px'; $('tray').style.height=side(S.L2)+'px';
     $('dimW').textContent=fmt(S.L1)+' cm'; $('dimH').textContent=fmt(S.L2)+' cm';
     $('perTray').textContent = g(S.nC*S.L1*S.L2/2 + S.nR*S.L1*S.L2/1.5);
     $('perTrayL').textContent = `Impasto totale (${S.nC+S.nR} ${S.nC+S.nR===1?'teglia':'teglie'})`;
@@ -676,23 +743,36 @@ button:focus:not(:focus-visible){outline:none}
 
     // sliders
     $('hyd').value=S.hyd; $('yeast').value=S.yeast; $('salt').value=S.salt;
-    ['hyd','yeast','salt'].forEach(k=>paint($(k)));
+    $('oil').value=S[oilKey()];
+    $('bigaP').value=S.bigaP; $('bigaH').value=S.bigaH;
+    ['hyd','yeast','salt','oil','bigaP','bigaH'].forEach(k=>paint($(k)));
     $('oH').innerHTML=`${fmt(S.hyd)}<small>%</small>`;
     $('oY').innerHTML=`${fmt(S.yeast,2)}<small>%</small>`;
     $('oS').innerHTML=`${fmt(S.salt,1)}<small>%</small>`;
+    $('oO').innerHTML=`${fmt(S[oilKey()],1)}<small>%</small>`;
+    $('oHint').textContent = oilHint(S[oilKey()]);
     $('hHint').textContent = hydHint(S.hyd);
+
+    document.querySelectorAll('[data-biga]').forEach(b=>{ const on=(b.dataset.biga==='1')===!!S.biga; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+    $('bigaOpts').hidden=!S.biga;
+    $('oB').innerHTML=`${fmt(S.bigaP)}<small>%</small>`;
+    $('oBH').innerHTML=`${fmt(S.bigaH)}<small>%</small>`;
+    $('bHint').textContent = S.bigaP===100 ? "Tutta biga: ce vo' pacienza e braccia" : S.bigaP>=60 ? "Assaje biga: farina forte, me raccumanno" : "'ncoppa a tutt' 'a farina";
 
     if(!S.type){ save(); return; }
     syncRecipe();
     const r=compute();
     $('tMeta').textContent = S.type==='teglia'
-      ? `${tegliaTxt(S.nC,S.nR)} · ${fmt(S.L1)}×${fmt(S.L2)} · idr. ${fmt(S.hyd)}%`
-      : `${r.n} ${r.n===1?'panetto':'panetti'} · ${fmt(S.ball)} g · idr. ${fmt(S.hyd)}%`;
+      ? `${tegliaTxt(S.nC,S.nR)} · ${fmt(S.L1)}×${fmt(S.L2)} · idr. ${fmt(S.hyd)}%${S.biga?` · biga ${fmt(S.bigaP)}%`:''}`
+      : `${r.n} ${r.n===1?'panetto':'panetti'} · ${fmt(S.ball)} g · idr. ${fmt(S.hyd)}%${S.biga?` · biga ${fmt(S.bigaP)}%`:''}`;
     $('rF').textContent=g(r.flour);
     $('rW').textContent=g(r.water);
     $('rS').textContent=gy(r.salt);
+    $('rO').textContent=gy(r.oil); $('rOrow').style.display = r.oil?'':'none';
     $('rY').textContent=gy(r.yeast);
     $('rYd').textContent=gy(r.yeast/3);
+    $('rBiga').innerHTML = r.biga ? bigaHTML(r.biga,r) : '';
+    $('bhHint').textContent = r.biga && r.biga.capped ? `L'acqua d' 'a ricetta nun abbasta: 'a biga se ferma a ${fmt(r.biga.hyd)}%` : "'ncoppa 'a farina d' 'a biga · lievito fresco 1%";
     $('rT').textContent=g(r.total);
     if(S.type==='teglia'){
       const rows=[]; if(S.nC) rows.push(["Pe' teglia classica",r.pc]); if(S.nR) rows.push(["Pe' teglia chiena",r.pr]);
@@ -705,6 +785,7 @@ button:focus:not(:focus-visible){outline:none}
     if(document.activeElement!==$('flour')) $('flour').value=S.flour||'';
 
     const parts=[['Farina',r.flour,'#f3e3c1'],['Acqua',r.water,'#7fb3d8'],['Sale',r.salt,'#9a948c'],['Lievito',r.yeast,'#c9a24a']];
+    if(r.oil) parts.push(['Olio',r.oil,'#8a9a2b']);
     $('bar').innerHTML=parts.map(([n,v,c])=>`<i style="width:${v/r.total*100}%;background:${c}" title="${n}"></i>`).join('');
     $('legend').innerHTML=parts.map(([n,v,c])=>`<span style="--c:${c}">${n} ${fmt(v/r.total*100,1)}%</span>`).join('');
     save();
@@ -716,12 +797,12 @@ button:focus:not(:focus-visible){outline:none}
       ? `Pizza in teglia ${fmt(S.L1)}×${fmt(S.L2)} cm — ${tegliaTxt(S.nC,S.nR)}`
       : `Pizza napoletana — ${r.n} panetti da ${fmt(S.ball)} g`;
     const txt=`${head}
-${S.flour?'Farina: '+S.flour+'\n':''}Idratazione ${fmt(S.hyd)}% · Sale ${fmt(S.salt,1)}% · Lievito ${fmt(S.yeast,2)}%
+${S.flour?'Farina: '+S.flour+'\n':''}Idratazione ${fmt(S.hyd)}% · Sale ${fmt(S.salt,1)}% · Lievito ${fmt(S.yeast,2)}%${r.oil?` · Olio ${fmt(r.oilPct,1)}%`:''}
 
 Farina: ${g(r.flour)}
 Acqua: ${g(r.water)}
-Sale: ${gy(r.salt)}
-Lievito fresco: ${gy(r.yeast)} (secco ${gy(r.yeast/3)})
+Sale: ${gy(r.salt)}${r.oil?`\nOlio: ${gy(r.oil)}`:''}
+Lievito fresco: ${gy(r.yeast)} (secco ${gy(r.yeast/3)})${r.biga?`\n\nBiga: ${fmt(r.biga.pct)}% della farina, idratazione ${fmt(r.biga.hyd)}%`+bigaRows(r.biga,r).map(([t,rows])=>`\n\n${t}\n`+rows.map(x=>x.join(': ')).join('\n')).join(''):''}
 
 Impasto totale: ${g(r.total)} — ${S.type==='teglia' ? [S.nC?`classica ${g(r.pc)} l'una`:'', S.nR?`chiena ${g(r.pr)} l'una`:''].filter(Boolean).join(', ') : g(r.per)+' per panetto'}`;
     let ok=false;
@@ -730,7 +811,7 @@ Impasto totale: ${g(r.total)} — ${S.type==='teglia' ? [S.nC?`classica ${g(r.pc
     t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800);
   });
 
-  window.PZ = { S, tegliaTxt, render, go, compute, g, gy, fmt, setMax:v=>{maxReached=v}, toast:(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);} };
+  window.PZ = { S, bigaHTML, tegliaTxt, render, go, compute, g, gy, fmt, setMax:v=>{maxReached=v}, toast:(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);} };
   // init
   if(S.type && S.step>1){ maxReached=S.step; } else { S.step=1; }
   render();
@@ -885,10 +966,10 @@ document.addEventListener('pointerdown',e=>{
   else if(el.matches('[data-next],.ribbon button,#restart')) play('slap');
 },true);
 let lastTick=0;
-['hyd','yeast','salt'].forEach(id=>$(id).addEventListener('input',e=>{
+['hyd','yeast','salt','oil','bigaP','bigaH'].forEach(id=>$(id).addEventListener('input',e=>{
   const now=performance.now(); if(now-lastTick<70) return; lastTick=now;
   const v=+e.target.value;
-  if(id==='hyd') play('water',v-50); else if(id==='salt') play('salt'); else play('yeast',v);
+  if(id==='hyd') play('water',v-50); else if(id==='oil') play('water',v*2); else if(id==='bigaP'||id==='bigaH') play('water',v/2); else if(id==='salt') play('salt'); else play('yeast',v);
 }));
 $('copy').addEventListener('click',()=>play('ding'));
 
@@ -975,8 +1056,8 @@ $('saveRec').addEventListener('click',async()=>{
   if(!S.type) return;
   if(mode==='loading'||mode==='db-loading'){ PZ.toast("Aspè nu mumento, sto arapenno 'o quaderno…"); return; }
   const rec={ kind:'ricetta', createdAt:Date.now(), type:S.type, L1:S.L1, L2:S.L2, div:S.div, ball:S.ball,
-    count: S.type==='teglia'?S.nC+S.nR:S.countN, nC:S.nC, nR:S.nR, hyd:S.hyd, yeast:S.yeast, salt:S.salt, flour:(S.flour||'').slice(0,80),
-    res:{ flour:Math.round(r.flour), water:Math.round(r.water), salt:+r.salt.toFixed(1), yeast:+r.yeast.toFixed(1), total:Math.round(r.total), per:Math.round(r.per) },
+    count: S.type==='teglia'?S.nC+S.nR:S.countN, nC:S.nC, nR:S.nR, hyd:S.hyd, yeast:S.yeast, salt:S.salt, oil:r.oilPct, biga:S.biga?S.bigaP:0, bigaH:S.bigaH, flour:(S.flour||'').slice(0,80),
+    res:{ flour:Math.round(r.flour), water:Math.round(r.water), salt:+r.salt.toFixed(1), yeast:+r.yeast.toFixed(1), oil:+r.oil.toFixed(1), ...(r.biga?{bf:Math.round(r.biga.flour), bw:Math.round(r.biga.water), by:+r.biga.yeast.toFixed(1)}:{}), total:Math.round(r.total), per:Math.round(r.per) },
     notes:'', tags:[], rating:0, photos:[] };
   play('sizzle'); setTimeout(()=>play('ding'),900);
   await addRec(rec);
@@ -992,7 +1073,7 @@ const DT = new Intl.DateTimeFormat('it-IT',{weekday:'short',day:'numeric',month:
 let openId=null;
 const tc = r => r.nC!=null ? [r.nC|0, r.nR|0] : (r.div===1.5 ? [0, r.count|0] : [r.count|0, 0]);
 const title = r => r.type==='teglia' ? `Teglia ${PZ.fmt(r.L1)}×${PZ.fmt(r.L2)} · ${PZ.tegliaTxt(...tc(r))}` : `Napoletana · ${r.count} × ${PZ.fmt(r.ball)} g`;
-const desc = r => `${r.hyd}% idr · ${PZ.fmt(r.yeast,2)}% liev · ${PZ.fmt(r.salt,1)}% sale${r.flour?' · '+r.flour:''}`;
+const desc = r => `${r.hyd}% idr · ${PZ.fmt(r.yeast,2)}% liev · ${PZ.fmt(r.salt,1)}% sale${r.oil?` · ${PZ.fmt(+r.oil,1)}% olio`:''}${+r.biga?` · biga ${PZ.fmt(+r.biga)}%`:''}${r.flour?' · '+r.flour:''}`;
 const SLICE = `<svg viewBox="0 0 40 40"><path d="M20 4 L36 34 Q20 40 4 34 Z" fill="#e2a34f" stroke="#2a1912" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 31 Q20 36 32 31 L20 9Z" fill="#c3311b"/><circle cx="19" cy="22" r="3" fill="#fffbf2"/><circle cx="24" cy="29" r="2.4" fill="#fffbf2"/><circle cx="15" cy="29" r="2" fill="#2e5b36"/></svg>`;
 const MINI = t => t==='teglia'
   ? `<svg viewBox="0 0 40 40"><rect x="3" y="9" width="34" height="24" rx="3" fill="#4a4442" stroke="#2a1912" stroke-width="2"/><rect x="6" y="12" width="28" height="18" rx="2" fill="#c3311b"/><circle cx="13" cy="18" r="2.5" fill="#fffbf2"/><circle cx="26" cy="24" r="3" fill="#fffbf2"/></svg>`
@@ -1056,8 +1137,10 @@ function renderDetail(r){
       <div class="row"><span class="nm">Farina</span><span class="dots"></span><span class="val">${esc(PZ.g(+R.flour||0))}</span></div>
       <div class="row"><span class="nm">Acqua</span><span class="dots"></span><span class="val">${esc(PZ.g(+R.water||0))}</span></div>
       <div class="row"><span class="nm">Sale</span><span class="dots"></span><span class="val">${esc(PZ.gy(+R.salt||0))}</span></div>
+      ${+R.oil?`<div class="row"><span class="nm">Olio</span><span class="dots"></span><span class="val">${esc(PZ.gy(+R.oil))}</span></div>`:''}
       <div class="row"><span class="nm">Lievito</span><span class="dots"></span><span class="val">${esc(PZ.gy(+R.yeast||0))}</span></div>
       <div class="row"><span class="nm"><b>Impasto</b></span><span class="dots"></span><span class="val">${esc(PZ.g(+R.total||0))}</span></div>
+      ${+R.bf?PZ.bigaHTML({flour:+R.bf,water:+R.bw||0,yeast:+R.by||0},{flour:+R.flour||0,water:+R.water||0,yeast:+R.yeast||0,salt:+R.salt||0,oil:+R.oil||0}):''}
     </div>
     <div class="det-wrap"><div class="sec-t">Comm'è venuta?</div>
     <div class="slices" id="dRate">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=(r.rating||0)?'on':''}" aria-label="${n} su 5">${SLICE}</button>`).join('')}</div>
@@ -1091,6 +1174,8 @@ function renderDetail(r){
   $('dUse').onclick=()=>{
     const S=PZ.S; Object.assign(S,{type:r.type,L1:r.L1,L2:r.L2,div:r.div,ball:r.ball,hyd:r.hyd,yeast:r.yeast,salt:r.salt,flour:r.flour||''});
     if(r.type==='teglia'){ const [c,x]=tc(r); S.nC=c; S.nR=x; if(c+x<1) S.nC=1; } else S.countN=r.count;
+    S[r.type==='teglia'?'oilT':'oilN']=+r.oil||0; // ricette vecchie: senza olio
+    S.biga=+r.biga>0; if(S.biga){ S.bigaP=+r.biga; S.bigaH=+r.bigaH||45; }
     PZ.setMax(3); PZ.render(); syncChips(); closeDrawer(); PZ.go(3); play('slap'); PZ.toast('Rifacimmola! Ricetta caricata');
   };
   $('dDel').onclick=()=>ask("Jettà 'a ricetta?","Se ne vanno pure appunti e foto. Nun se torna arrete.",()=>{ play('tear'); delRec(r.id); openId=null; renderDrawer(); });
