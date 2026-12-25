@@ -24,6 +24,9 @@
   --basil:#2E5B36; --char:#2A1912; --mozz:#FFFBF2; --steel:#5b5552;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* niente zoom col doppio tocco su iPhone; il pizzico a due dita resta */
+*{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}
 html,body{background:var(--flour);color:var(--char)}
 body{
   font-family:"Bricolage Grotesque",system-ui,sans-serif;
