@@ -224,6 +224,7 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border:0;background:u
 .tune i{width:10px;height:10px;border:solid var(--tomato);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s;margin-right:4px}
 .tune[aria-expanded=true] i{transform:translateY(3px) rotate(225deg)}
 #tune{padding-top:18px}
+.preset .stick{position:absolute;top:-13px;right:-9px;width:44px;height:44px;transform:rotate(12deg);filter:drop-shadow(1.5px 2px 0 rgba(42,25,18,.35));pointer-events:none}
 /* info a scomparsa */
 .ibtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:8px;vertical-align:middle;border:2px solid var(--azzurro);border-radius:50%;background:transparent;color:var(--azzurro);font:700 15px/1 Georgia,serif;font-style:italic;letter-spacing:0;text-transform:none;cursor:pointer;flex:none}
 .ibtn::after{content:"";position:absolute;inset:-9px}
@@ -1172,8 +1173,9 @@ const PIC = {
   wet:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4c6 8 11 13.500 11 20a11 11 0 0 1-22 0C9 17.500 14 12 20 4z" fill="#7fb3d8" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/><path d="M14.500 24a5.500 5.500 0 0 0 4 5.500" fill="none" stroke="#fffbf2" stroke-width="2.500" stroke-linecap="round"/></svg>`,
   biga:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 20c0-3 2-5 5-5 0-4 4-6 7-4 3-3 8-1 8 3 3 0 5 3 4 6z" fill="#fffbf2" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/><path d="M4 20h32c0 8-6 14-16 14S4 28 4 20z" fill="#c3311b" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/></svg>`,
   mine:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34C9 26 5 20 5 14.500A8 8 0 0 1 20 11a8 8 0 0 1 15 3.500C35 20 31 26 20 34z" fill="#2e5b36" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/></svg>` };
+const STICK=`<svg class="stick" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 7l-11 6 4 10 5-2v20h18V21l5 2 4-10-11-6c-2 4-12 4-14 0z" fill="#fffbf2" stroke="#fffbf2" stroke-width="7" stroke-linejoin="round"/><path d="M17 7l-11 6 4 10 5-2v20h18V21l5 2 4-10-11-6c-2 4-12 4-14 0z" fill="#4aa8e0" stroke="#2a1912" stroke-width="2" stroke-linejoin="round"/><text x="24" y="33" text-anchor="middle" font-family="Shrikhand,Georgia,serif" font-size="15" fill="#fffbf2" stroke="#2a1912" stroke-width="2.500" paint-order="stroke">10</text></svg>`;
 const HOUSE=[
-  {id:'classico', name:'Napulitan', pic:'dir', hyd:65, salt:2.5, oil:0, biga:0, bigaH:45, txt:"Facile e sicuro: pe' chi accummencia"},
+  {id:'classico', name:'Napulitan', pic:'dir', stick:true, hyd:65, salt:2.5, oil:0, biga:0, bigaH:45, txt:"Facile e sicuro: pe' chi accummencia"},
   {id:'alta', name:'Alta idratazione', pic:'wet', hyd:75, salt:2.5, oil:null, biga:0, bigaH:45, txt:"Chiena 'e bolle, ma azzecca: ce vo' farina forte"},
   {id:'biga', name:'Biga e rinfresco', pic:'biga', hyd:70, salt:2.5, oil:null, biga:50, bigaH:45, txt:"Metà farina 'a sera primma: cchiù sapore"} ];
 const okPre=p=>p && typeof p.id==='string' && typeof p.name==='string' && ['hyd','salt','yeast'].every(k=>Number.isFinite(p[k]));
@@ -1194,7 +1196,7 @@ const doses=p=>`${PZ.fmt(p.hyd)}% acqua · ${PZ.fmt(p.salt,1)}% sale · ${PZ.fmt
 const fromS=()=>{ const S=PZ.S; return {hyd:S.hyd,salt:S.salt,yeast:S.yeast,oil:S[oilKey()],biga:S.biga?S.bigaP:0,bigaH:S.bigaH,auto:!!S.auto,temp:S.temp,hours:S.hours,fridge:S.fridge,flour:S.flour||''}; };
 const fromRec=r=>({hyd:+r.hyd,salt:+r.salt,yeast:+r.yeast,oil:+r.oil||0,biga:+r.biga||0,bigaH:+r.bigaH||45,auto:!!r.auto,temp:r.temp,hours:r.hours,fridge:r.fridge,flour:r.flour||''});
 function drawPresets(){
-  $('presets').innerHTML=allPre().map(p=>`<button class="preset" data-pre="${esc(p.id)}" aria-pressed="false">${PIC[p.pic]||PIC.mine}<b>${esc(p.name)}</b><small>${PZ.fmt(p.hyd)}% acqua</small></button>`).join('');
+  $('presets').innerHTML=allPre().map(p=>`<button class="preset" data-pre="${esc(p.id)}" aria-pressed="false">${PIC[p.pic]||PIC.mine}${p.stick===true&&house(p)?STICK:''}<b>${esc(p.name)}</b><small>${PZ.fmt(p.hyd)}% acqua</small></button>`).join('');
   $('presets').querySelectorAll('.preset').forEach(b=>b.onclick=()=>usePreset(b.dataset.pre));
   markPresets();
 }
