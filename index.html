@@ -205,7 +205,37 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border:0;background:u
 .oil input[type=range]{--fillc:#8a9a2b}
 .biga input[type=range]{--fillc:#d99a3c}
 .toggle.solo{margin-top:0}
+/* ricette pronte */
+.pre-head,.pre-info{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pre-head{margin-bottom:6px}.pre-head .lbl{margin:0}
+.linkb{border:0;background:none;color:var(--azzurro);font:800 14px "Bricolage Grotesque",sans-serif;text-decoration:underline;text-underline-offset:3px;padding:10px 0;cursor:pointer;white-space:nowrap}
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.preset{position:relative;border:2.5px solid var(--char);border-radius:16px;background:var(--flour);color:var(--char);padding:9px 5px 10px;min-height:112px;cursor:pointer;box-shadow:3px 3px 0 var(--char);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;transition:background .15s}
+.preset svg{width:40px;height:40px;flex:none}
+.preset b{font:800 14px/1.1 "Bricolage Grotesque",sans-serif;overflow-wrap:anywhere;min-height:31px;display:flex;align-items:center;text-align:center}
+.preset small{font:700 11.5px "Courier Prime",monospace;opacity:.8}
+.preset:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--char)}
+.preset.on{background:var(--limone)}
+.preset.mod{border-style:dashed;background:#f8e3a0}
+.pre-info{margin-top:12px;min-height:40px}
+.pre-info p{font-size:14px;line-height:1.35;color:var(--steel)}
+.tune{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-top:2px dashed rgba(42,25,18,.3);background:none;color:var(--char);font:800 16px "Bricolage Grotesque",sans-serif;padding:14px 2px 2px;margin-top:10px;cursor:pointer}
+.tune i{width:10px;height:10px;border:solid var(--tomato);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s;margin-right:4px}
+.tune[aria-expanded=true] i{transform:translateY(3px) rotate(225deg)}
+#tune{padding-top:18px}
+.pre-box.box{text-align:left;max-width:380px;max-height:88vh;overflow:auto}
+.pre-box h4{text-align:center;margin-bottom:12px}
+.src{max-height:228px;overflow:auto;display:grid;gap:7px;margin-bottom:16px;padding:1px}
+.modal .src button{text-align:left;border-radius:13px;padding:9px 12px;font-size:15px;line-height:1.2;border-color:rgba(42,25,18,.35)}
+.src button small{display:block;font:400 12.5px/1.3 "Bricolage Grotesque",sans-serif;color:var(--steel);margin-top:2px}
+.modal .src button.on{border-color:var(--char);background:var(--limone)}
+.src button.on small{color:var(--char)}
+.modal .linkb{border:0;border-radius:0;color:var(--azzurro)}
+.modal .linkb.del{display:block;margin:8px auto 0;color:var(--tomato-d)}
+.modal .linkb[hidden]{display:none}
 #bigaOpts{margin-top:20px}
+#tune .dial.oil{margin-bottom:24px}
+#countDial{margin-bottom:20px}
 .row-h{font-family:Caveat,cursive;font-weight:700;font-size:23px;line-height:1.1;color:var(--tomato);margin:12px 0 4px}
 
 .btn{
@@ -486,15 +516,11 @@ button:focus:not(:focus-visible){outline:none}
     <h2>'A ricetta</h2>
     <p class="sub" id="s3sub"></p>
     <div class="board">
-      <span class="lbl">Che farina usi?</span>
-      <input class="flour-in" id="flour" type="text" maxlength="80" placeholder="Na farina bbona, es. Tipo 0 W300…" autocomplete="off">
-      <div class="chips" id="flourChips"></div>
-    </div>
-    <div class="board">
-      <div class="dial" id="countDial">
-        <span class="lbl" id="countLbl">Numero di teglie</span>
-        <div class="num"><button data-step="count:-1" aria-label="meno">−</button><input id="count" type="number" inputmode="numeric" value="3"><button data-step="count:1" aria-label="più">+</button></div>
-      </div>
+      <div class="pre-head"><span class="lbl">Scigli 'a ricetta</span><button class="linkb" id="preNew">+ Fanne una toja</button></div>
+      <div class="presets" id="presets"></div>
+      <div class="pre-info"><p id="preInfo" aria-live="polite"></p><button class="linkb" id="preEdit" hidden>Cagna</button></div>
+      <button class="tune" id="tuneBtn" aria-expanded="false" aria-controls="tune"><span>Aggiusta 'e dosi</span><i aria-hidden="true"></i></button>
+      <div id="tune" hidden>
       <div class="dial water">
         <div class="dial-top"><span class="lbl">Acqua (idratazione)</span><output id="oH">68<small>%</small></output></div>
         <input type="range" id="hyd" min="50" max="100" step="1" value="68">
@@ -515,9 +541,6 @@ button:focus:not(:focus-visible){outline:none}
         <input type="range" id="oil" min="0" max="20" step="0.5" value="3" aria-label="Olio">
         <div class="hint" id="oHint"></div>
       </div>
-    </div>
-
-    <div class="board">
       <span class="lbl">Comme 'o faje st'impasto?</span>
       <div class="toggle solo" id="bigaTgl">
         <button data-biga="0" aria-pressed="true">Diretto<small>tutto 'nzieme</small></button>
@@ -535,8 +558,18 @@ button:focus:not(:focus-visible){outline:none}
           <div class="hint" id="bhHint"></div>
         </div>
       </div>
+      </div>
     </div>
 
+    <div class="board">
+      <div class="dial" id="countDial">
+        <span class="lbl" id="countLbl">Numero di teglie</span>
+        <div class="num"><button data-step="count:-1" aria-label="meno">−</button><input id="count" type="number" inputmode="numeric" value="3"><button data-step="count:1" aria-label="più">+</button></div>
+      </div>
+      <span class="lbl">Che farina usi?</span>
+      <input class="flour-in" id="flour" type="text" maxlength="80" placeholder="Na farina bbona, es. Tipo 0 W300…" autocomplete="off">
+      <div class="chips" id="flourChips"></div>
+    </div>
     <div class="ticket-wrap"><div class="ticket" id="ticket">
       <h3>'O Cunto</h3>
       <div class="shop">Pizzeria 'O Pizzaiuolo · Napoli (cchiù o meno)</div>
@@ -576,12 +609,21 @@ button:focus:not(:focus-visible){outline:none}
 </aside>
 <div class="lb" id="lb"><img id="lbImg" alt="Foto dell'impasto"><div class="row2"><button class="del" id="lbDel">Jetta 'a foto</button><button id="lbClose">Chiudi</button></div></div>
 <div class="modal" id="modal"><div class="box"><h4 id="mT"></h4><p id="mP"></p><div class="row2"><button id="mNo">No, aspè</button><button class="yes" id="mYes">Jetta!</button></div></div></div>
+<div class="modal" id="preModal"><div class="box pre-box" role="dialog" aria-modal="true" aria-labelledby="pmT">
+  <h4 id="pmT"></h4>
+  <label class="lbl" for="pmName">Comme se chiamma?</label>
+  <input class="flour-in" id="pmName" type="text" maxlength="24" placeholder="Es. Chella d' 'a dummeneca" autocomplete="off">
+  <span class="lbl" style="margin-top:14px">'E ddose addò 'e piglio?</span>
+  <div class="src" id="pmSrc"></div>
+  <div class="row2"><button id="pmNo">Lassa sta'</button><button class="yes" id="pmYes">Astipa</button></div>
+  <button class="linkb del" id="pmDel" hidden>Jetta sta ricetta pronta</button>
+</div></div>
 <input type="file" id="fileIn" accept="image/*" multiple hidden>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:68, yeast:1, salt:2.7, oilT:3, oilN:0, biga:false, bigaP:50, bigaH:45, step:1 };
+  const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:65, yeast:1, salt:2.5, oilT:3, oilN:0, biga:false, bigaP:50, bigaH:45, step:1 };
   try { Object.assign(S, JSON.parse(localStorage.getItem('impastatrice')||'{}')); } catch(e){}
   if(S.nC==null || S.nR==null){ const c=S.countT||1; S.nC = S.div===1.5?0:c; S.nR = S.div===1.5?c:0; }
   const tegliaTxt=(c,r)=>[c?`${c} classic${c===1?'a':'he'}`:'', r?`${r} chien${r===1?'a':'e'}`:''].filter(Boolean).join(' + ');
@@ -790,6 +832,7 @@ button:focus:not(:focus-visible){outline:none}
     const parts=[['Farina',r.flour,'#f3e3c1'],['Acqua',r.water,'#7fb3d8'],['Sale',r.salt,'#9a948c'],['Lievito',r.yeast,'#c9a24a']];
     if(r.oil) parts.push(['Olio',r.oil,'#8a9a2b']);
     $('bar').innerHTML=parts.map(([n,v,c])=>`<i style="width:${v/r.total*100}%;background:${c}" title="${n}"></i>`).join('');
+    if(window.PZ && PZ.onRender) PZ.onRender();
     $('legend').innerHTML=parts.map(([n,v,c])=>`<span style="--c:${c}">${n} ${fmt(v/r.total*100,1)}%</span>`).join('');
     save();
   }
@@ -1053,6 +1096,86 @@ function delRec(id){
   recs=recs.filter(x=>x.id!==id); saveLocal(); return Promise.resolve();
 }
 
+/* =====================================================
+   RICETTE PRONTE — tre di casa + quelle dell'utente
+   oil null = usa quello del tipo (teglia 3%, napoletana 0%)
+   ===================================================== */
+const PIC = {
+  dir:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 28c0-11 6.500-18 15-18s15 7 15 18c0 4-6 6-15 6S5 32 5 28z" fill="#fffbf2" stroke="#2a1912" stroke-width="2.500"/><path d="M12 22c1.500-4 4-6 7-6.500" fill="none" stroke="#c98a3e" stroke-width="2.500" stroke-linecap="round"/></svg>`,
+  wet:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4c6 8 11 13.500 11 20a11 11 0 0 1-22 0C9 17.500 14 12 20 4z" fill="#7fb3d8" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/><path d="M14.500 24a5.500 5.500 0 0 0 4 5.500" fill="none" stroke="#fffbf2" stroke-width="2.500" stroke-linecap="round"/></svg>`,
+  biga:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 20c0-3 2-5 5-5 0-4 4-6 7-4 3-3 8-1 8 3 3 0 5 3 4 6z" fill="#fffbf2" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/><path d="M4 20h32c0 8-6 14-16 14S4 28 4 20z" fill="#c3311b" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/></svg>`,
+  mine:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34C9 26 5 20 5 14.500A8 8 0 0 1 20 11a8 8 0 0 1 15 3.500C35 20 31 26 20 34z" fill="#2e5b36" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/></svg>` };
+const HOUSE=[
+  {id:'classico', name:'Classico', pic:'dir', hyd:65, salt:2.5, yeast:1, oil:null, biga:0, bigaH:45, txt:"Facile e sicuro: pe' chi accummencia"},
+  {id:'alta', name:'Alta idratazione', pic:'wet', hyd:75, salt:2.5, yeast:.5, oil:null, biga:0, bigaH:45, txt:"Chiena 'e bolle, ma azzecca: ce vo' farina forte"},
+  {id:'biga', name:'Biga e rinfresco', pic:'biga', hyd:70, salt:2.5, yeast:.5, oil:null, biga:50, bigaH:45, txt:"Metà farina 'a sera primma: cchiù sapore"} ];
+const okPre=p=>p && typeof p.id==='string' && typeof p.name==='string' && ['hyd','salt','yeast'].every(k=>Number.isFinite(p[k]));
+let mine=LS.get('impastatrice-preset',[]); mine=Array.isArray(mine)?mine.filter(okPre):[];
+let editId=null, srcList=[], srcI=0;
+const allPre=()=>[...HOUSE,...mine];
+const oilKey=()=>PZ.S.type==='teglia'?'oilT':'oilN';
+const oilOf=p=>p.oil==null?(PZ.S.type==='teglia'?3:0):p.oil;
+const near=(a,b)=>Math.abs(a-b)<1e-6;
+function same(p){ const S=PZ.S; return near(S.hyd,p.hyd)&&near(S.salt,p.salt)&&near(S.yeast,p.yeast)&&near(S[oilKey()],oilOf(p))
+  && (p.biga ? S.biga&&near(S.bigaP,p.biga)&&near(S.bigaH,p.bigaH) : !S.biga); }
+const doses=p=>`${PZ.fmt(p.hyd)}% acqua · ${PZ.fmt(p.salt,1)}% sale · ${PZ.fmt(p.yeast,2)}% lievito${oilOf(p)?` · ${PZ.fmt(oilOf(p),1)}% olio`:''}${p.biga?` · biga ${PZ.fmt(p.biga)}%`:''}`;
+const fromS=()=>{ const S=PZ.S; return {hyd:S.hyd,salt:S.salt,yeast:S.yeast,oil:S[oilKey()],biga:S.biga?S.bigaP:0,bigaH:S.bigaH,flour:S.flour||''}; };
+const fromRec=r=>({hyd:+r.hyd,salt:+r.salt,yeast:+r.yeast,oil:+r.oil||0,biga:+r.biga||0,bigaH:+r.bigaH||45,flour:r.flour||''});
+function drawPresets(){
+  $('presets').innerHTML=allPre().map(p=>`<button class="preset" data-pre="${esc(p.id)}" aria-pressed="false">${PIC[p.pic]||PIC.mine}<b>${esc(p.name)}</b><small>${PZ.fmt(p.hyd)}% acqua</small></button>`).join('');
+  $('presets').querySelectorAll('.preset').forEach(b=>b.onclick=()=>usePreset(b.dataset.pre));
+  markPresets();
+}
+function usePreset(id){
+  const p=allPre().find(x=>x.id===id), S=PZ.S; if(!p) return;
+  Object.assign(S,{hyd:p.hyd,salt:p.salt,yeast:p.yeast,preset:id,biga:!!p.biga}); S[oilKey()]=oilOf(p);
+  if(p.biga){ S.bigaP=p.biga; S.bigaH=p.bigaH; }
+  if(p.flour) S.flour=p.flour;
+  PZ.render(); syncChips(); play('pop');
+}
+function markPresets(){
+  const S=PZ.S, list=allPre(), last=list.find(p=>p.id===S.preset);
+  const hit = last&&same(last) ? last : list.find(same), cur = hit||last;
+  $('presets').querySelectorAll('.preset').forEach(b=>{
+    const me=cur&&b.dataset.pre===cur.id;
+    b.classList.toggle('on',!!(me&&hit)); b.classList.toggle('mod',!!(me&&!hit)); b.setAttribute('aria-pressed',!!(me&&hit)); });
+  $('preInfo').innerHTML = (hit ? (hit.txt?esc(hit.txt)+'<br>':'') : (cur?`<b>${esc(cur.name)}</b>, ma cagnata 'a te<br>`:"<b>Fatta 'a te</b><br>")) + esc(doses(fromS()));
+  $('preEdit').hidden = !(cur && mine.includes(cur)); $('preEdit').dataset.id=cur?cur.id:'';
+}
+function setTune(on){ $('tune').hidden=!on; $('tuneBtn').setAttribute('aria-expanded',on); }
+$('tuneBtn').onclick=()=>{ const on=$('tune').hidden; setTune(on); play('pop'); LS.set('impastatrice-dosi',on); };
+setTune(LS.get('impastatrice-dosi',false)===true);
+function saveMine(){ if(!LS.set('impastatrice-preset',mine)) PZ.toast("'O telefono è chino: nun s'è astipata"); drawPresets(); }
+function openPre(id,recId){
+  editId=id||null; const p=mine.find(x=>x.id===editId);
+  srcList=[];
+  if(p) srcList.push({t:"Lassa 'e ddose comme stanno",d:p});
+  srcList.push({t:"Chelle ca sto usanno mo'",d:fromS()});
+  recs.forEach(r=>srcList.push({t:title(r),when:DT.format(new Date(r.createdAt||0)),d:fromRec(r),id:r.id}));
+  srcI=Math.max(0,recId?srcList.findIndex(s=>s.id===recId):0);
+  $('pmT').textContent = p?"Cagna 'a ricetta pronta":"Na ricetta pronta toja";
+  $('pmName').value = p?p.name:''; $('pmDel').hidden=!p;
+  $('pmSrc').innerHTML=srcList.map((s,i)=>`<button data-i="${i}">${esc(s.t)}<small>${s.when?esc(s.when)+'<br>':''}${esc(doses(s.d))}</small></button>`).join('');
+  const mark=()=>$('pmSrc').querySelectorAll('button').forEach(b=>{ const on=+b.dataset.i===srcI; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  $('pmSrc').querySelectorAll('button').forEach(b=>b.onclick=()=>{ srcI=+b.dataset.i; mark(); });
+  mark(); $('preModal').classList.add('on');
+  const sel=$('pmSrc').children[srcI]; $('pmSrc').scrollTop = srcI ? sel.offsetTop-$('pmSrc').offsetTop : 0;
+}
+const closePre=()=>$('preModal').classList.remove('on');
+$('preNew').onclick=()=>openPre();
+$('preEdit').onclick=e=>openPre(e.currentTarget.dataset.id);
+$('pmNo').onclick=closePre;
+$('preModal').addEventListener('click',e=>{ if(e.target===$('preModal')) closePre(); });
+$('pmYes').onclick=()=>{
+  const name=$('pmName').value.trim(); if(!name){ $('pmName').focus(); PZ.toast("E 'o nomme? Miettancello!"); return; }
+  const d=srcList[srcI].d, body={name,hyd:d.hyd,salt:d.salt,yeast:d.yeast,oil:d.oil,biga:d.biga,bigaH:d.bigaH,flour:d.flour||''};
+  let p=mine.find(x=>x.id===editId);
+  if(p) Object.assign(p,body); else { p=Object.assign({id:'p-'+Date.now().toString(36)},body); mine.push(p); }
+  saveMine(); closePre(); if(PZ.S.type) usePreset(p.id); play('ding'); PZ.toast(`"${name}" sta pronta!`);
+};
+$('pmDel').onclick=()=>{ const id=editId; closePre(); ask("Jettà sta ricetta pronta?","'E rricette d' 'o quaderno nun se toccano.",()=>{ play('tear'); mine=mine.filter(x=>x.id!==id); if(PZ.S.preset===id) PZ.S.preset=null; saveMine(); PZ.render(); }); };
+PZ.onRender=markPresets;
+
 /* ---- salva ricetta ---- */
 $('saveRec').addEventListener('click',async()=>{
   const S=PZ.S, r=PZ.compute();
@@ -1162,6 +1285,7 @@ function renderDetail(r){
     ${canPhoto?'':'<div class="status">\'E foto \'e può mettere sulo tu.</div>'}</div>
     <div class="det-actions">
       <button class="btn small" id="dUse">Rifacimmola!</button>
+      <button class="btn small azz" id="dPre">Fanne na ricetta pronta</button>
       <button class="btn danger" id="dDel">Jetta sta ricetta</button>
     </div>`;
   const nta=$('notesTa'); nta.value = keep!=null ? keep : (r.notes||'');
@@ -1174,11 +1298,13 @@ function renderDetail(r){
   nta.onblur=flushNotes;
   $('dPh').querySelectorAll('.ph[data-i]').forEach(b=>b.onclick=()=>openLb(r.id,+b.dataset.i));
   if($('dAdd')) $('dAdd').onclick=()=>{ $('fileIn').dataset.id=r.id; $('fileIn').click(); };
+  $('dPre').onclick=()=>openPre(null,r.id);
   $('dUse').onclick=()=>{
     const S=PZ.S; Object.assign(S,{type:r.type,L1:r.L1,L2:r.L2,div:r.div,ball:r.ball,hyd:r.hyd,yeast:r.yeast,salt:r.salt,flour:r.flour||''});
     if(r.type==='teglia'){ const [c,x]=tc(r); S.nC=c; S.nR=x; if(c+x<1) S.nC=1; } else S.countN=r.count;
     S[r.type==='teglia'?'oilT':'oilN']=+r.oil||0; // ricette vecchie: senza olio
     S.biga=+r.biga>0; if(S.biga){ S.bigaP=+r.biga; S.bigaH=+r.bigaH||45; }
+    S.preset=null;
     PZ.setMax(3); PZ.render(); syncChips(); closeDrawer(); PZ.go(3); play('slap'); PZ.toast('Rifacimmola! Ricetta caricata');
   };
   $('dDel').onclick=()=>ask("Jettà 'a ricetta?","Se ne vanno pure appunti e foto. Nun se torna arrete.",()=>{ play('tear'); delRec(r.id); openId=null; renderDrawer(); });
@@ -1233,7 +1359,7 @@ $('lbDel').onclick=()=>ask("Jettà 'a foto?","Se ne va pe' sempe. Comme 'e solde
 /* ---- backup ---- */
 const blobToData=b=>new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(b); });
 async function exportBook(){
-  if(!recs.length){ PZ.toast("'O quaderno è vacante, nun ce sta niente 'a esportà"); return; }
+  if(!recs.length && !mine.length){ PZ.toast("'O quaderno è vacante, nun ce sta niente 'a esportà"); return; }
   PZ.toast('Sto preparanno \'o file…');
   const out=[];
   for(const r of recs){
@@ -1241,7 +1367,7 @@ async function exportBook(){
     for(const p of (r.photos||[])){ try{ if(p.k){ const b=await IDB.get(p.k); if(b) c.photos.push({d:await blobToData(b)}); } else if(p.d) c.photos.push({d:p.d}); }catch(e){} }
     out.push(c);
   }
-  const blob=new Blob([JSON.stringify({app:'pizzaiuolo',v:1,esportato:new Date().toISOString(),ricette:out})],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({app:'pizzaiuolo',v:1,esportato:new Date().toISOString(),ricette:out,pronte:mine})],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
   a.download='quaderno-pizzaiuolo-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(a); a.click();
   setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000);
@@ -1254,7 +1380,7 @@ $('impIn').addEventListener('change',async e=>{
   try{
     const j=JSON.parse(await f.text());
     if(!j || j.app!=='pizzaiuolo' || !Array.isArray(j.ricette)) throw new Error('formato');
-    let n=0;
+    let n=0, np=0;
     for(const r of j.ricette){
       if(!r || r.kind!=='ricetta' || typeof r.id!=='string' || recs.some(x=>x.id===r.id)) continue;
       const photos=[];
@@ -1263,7 +1389,10 @@ $('impIn').addEventListener('change',async e=>{
       }
       recs.push(normTags(Object.assign({},r,{photos,notes:String(r.notes||'').slice(0,4000),flour:String(r.flour||'').slice(0,80)}))); n++;
     }
-    saveLocal(); play('ding'); PZ.toast(n?`Fatto! ${n} ${n===1?'ricetta turnata':'ricette turnate'} 'into 'o quaderno`:'Nun ce stevano ricette nove');
+    (Array.isArray(j.pronte)?j.pronte:[]).filter(okPre).forEach(p=>{ if(allPre().some(x=>x.id===p.id)) return;
+      mine.push({id:p.id,name:p.name.slice(0,24),hyd:+p.hyd,salt:+p.salt,yeast:+p.yeast,oil:+p.oil||0,biga:+p.biga||0,bigaH:+p.bigaH||45,flour:String(p.flour||'').slice(0,80)}); np++; });
+    if(np) saveMine();
+    saveLocal(); play('ding'); PZ.toast(!n&&np?`Fatto! ${np} ${np===1?'ricetta pronta turnata':'ricette pronte turnate'}`:n?`Fatto! ${n} ${n===1?'ricetta turnata':'ricette turnate'} 'into 'o quaderno`:'Nun ce stevano ricette nove');
   }catch(err){ console.error(err); PZ.toast("Stu file nun è nu quaderno d' 'o Pizzaiuolo"); }
 });
 
@@ -1273,6 +1402,7 @@ function ask(t,p,cb){ $('mT').textContent=t; $('mP').textContent=p; mCb=cb; $('m
 $('mNo').onclick=()=>$('modal').classList.remove('on');
 $('mYes').onclick=()=>{ $('modal').classList.remove('on'); const f=mCb; mCb=null; f&&f(); };
 
+drawPresets();
 renderDrawer();
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
