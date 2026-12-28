@@ -1,5 +1,5 @@
 // 'O Pizzaiuolo — service worker: app disponibile anche senza rete
-const CACHE = 'pizzaiuolo-v5';
+const CACHE = 'pizzaiuolo-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
