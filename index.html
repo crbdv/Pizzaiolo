@@ -223,6 +223,14 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border:0;background:u
 .tune i{width:10px;height:10px;border:solid var(--tomato);border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .2s;margin-right:4px}
 .tune[aria-expanded=true] i{transform:translateY(3px) rotate(225deg)}
 #tune{padding-top:18px}
+/* info a scomparsa */
+.ibtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:8px;vertical-align:middle;border:2px solid var(--azzurro);border-radius:50%;background:transparent;color:var(--azzurro);font:700 15px/1 Georgia,serif;font-style:italic;letter-spacing:0;text-transform:none;cursor:pointer;flex:none}
+.ibtn::after{content:"";position:absolute;inset:-11px}
+.ibtn[aria-expanded=true]{background:var(--azzurro);color:var(--mozz)}
+.lbl:has(.ibtn){display:flex;align-items:center}
+.info{background:#e4edf5;border-left:4px solid var(--azzurro);border-radius:10px;padding:11px 13px;margin:4px 0 14px;font:400 14.5px/1.45 "Bricolage Grotesque",system-ui,sans-serif;color:var(--char);text-align:left}
+.info[hidden]{display:none}
+.info p+p{margin-top:7px}
 /* tiempo e temperatura */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .two .num button{width:42px}.two .lbl{letter-spacing:.6px}
@@ -487,7 +495,7 @@ button:focus:not(:focus-visible){outline:none}
 
   <!-- STEP 2 teglia -->
   <section id="s2t">
-    <h2>Misura 'a teglia</h2>
+    <h2 data-info="teglia">Misura 'a teglia</h2>
     <p class="sub">Cu 'o metro, no a uocchio comme fa zi' Gennaro.</p>
     <div class="board">
       <div class="tray-stage"><div class="tray" id="tray"><span class="dim w" id="dimW"></span><span class="dim h" id="dimH"></span><div class="dough"></div></div></div>
@@ -513,7 +521,7 @@ button:focus:not(:focus-visible){outline:none}
 
   <!-- STEP 2 tonda -->
   <section id="s2n">
-    <h2>Quanto pesa 'o panetto?</h2>
+    <h2 data-info="panetto">Quanto pesa 'o panetto?</h2>
     <p class="sub">Né troppo né poco: 'o giusto, comme dice mammà.</p>
     <div class="board">
       <div class="balls" id="balls"></div>
@@ -528,11 +536,12 @@ button:focus:not(:focus-visible){outline:none}
     <h2>'A ricetta</h2>
     <p class="sub" id="s3sub"></p>
     <div class="board">
-      <div class="pre-head"><span class="lbl">Scigli 'a ricetta</span><button class="linkb" id="preNew">+ Fanne una toja</button></div>
+      <div class="pre-head"><span class="lbl" data-info="preset">Scigli 'a ricetta</span><button class="linkb" id="preNew">+ Fanne una toja</button></div>
       <div class="presets" id="presets"></div>
       <div class="pre-info"><p id="preInfo" aria-live="polite"></p><button class="linkb" id="preEdit" hidden>Cagna</button></div>
       <button class="tune" id="tuneBtn" aria-expanded="false" aria-controls="tune"><span>Aggiusta 'e dosi</span><i aria-hidden="true"></i></button>
       <div id="tune" hidden>
+      <span class="lbl" data-info="dosi">'E percentuale</span>
       <div class="dial water">
         <div class="dial-top"><span class="lbl">Acqua (idratazione)</span><output id="oH">68<small>%</small></output></div>
         <input type="range" id="hyd" min="50" max="100" step="1" value="68">
@@ -553,7 +562,7 @@ button:focus:not(:focus-visible){outline:none}
         <input type="range" id="oil" min="0" max="20" step="0.5" value="3" aria-label="Olio">
         <div class="hint" id="oHint"></div>
       </div>
-      <span class="lbl">Comme 'o faje st'impasto?</span>
+      <span class="lbl" data-info="biga">Comme 'o faje st'impasto?</span>
       <div class="toggle solo" id="bigaTgl">
         <button data-biga="0" aria-pressed="true">Diretto<small>tutto 'nzieme</small></button>
         <button data-biga="1" aria-pressed="false">Cu 'a biga<small>'a sera primma</small></button>
@@ -574,6 +583,7 @@ button:focus:not(:focus-visible){outline:none}
     </div>
 
     <div class="board" id="timeBoard">
+      <span class="lbl" data-info="tempo">Quanto tiempo tiene?</span>
       <div id="timeDirect">
         <div class="two">
           <div><span class="lbl">Fa calore? · °C</span><div class="num"><button data-step="temp:-1" aria-label="meno gradi">−</button><input id="temp" type="number" inputmode="numeric" aria-label="Temperatura ambiente"><button data-step="temp:1" aria-label="più gradi">+</button></div></div>
@@ -589,12 +599,12 @@ button:focus:not(:focus-visible){outline:none}
         <span class="lbl" id="countLbl">Numero di teglie</span>
         <div class="num"><button data-step="count:-1" aria-label="meno">−</button><input id="count" type="number" inputmode="numeric" value="3"><button data-step="count:1" aria-label="più">+</button></div>
       </div>
-      <span class="lbl">Che farina usi?</span>
+      <span class="lbl" data-info="farina">Che farina usi?</span>
       <input class="flour-in" id="flour" type="text" maxlength="80" placeholder="Na farina bbona, es. Tipo 0 W300…" autocomplete="off">
       <div class="chips" id="flourChips"></div>
     </div>
     <div class="ticket-wrap"><div class="ticket" id="ticket">
-      <h3>'O Cunto</h3>
+      <h3 data-info="cunto">'O Cunto</h3>
       <div class="shop">Pizzeria 'O Pizzaiuolo · Napoli (cchiù o meno)</div>
       <div class="meta" id="tMeta"></div>
       <div class="meta" id="tFlour" style="margin-top:-8px"></div>
@@ -647,9 +657,9 @@ button:focus:not(:focus-visible){outline:none}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:65, yeast:1, salt:2.5, oilT:3, oilN:0, biga:false, bigaP:50, bigaH:45, auto:true, temp:21, hours:8, fridge:0, step:1 };
+  const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:65, yeast:1, salt:2.5, oilT:3, oilN:0, biga:false, bigaP:50, bigaH:45, auto:true, temp:21, hours:8, fridge:0, preset:'classico', step:1 };
   try { const old=JSON.parse(localStorage.getItem('impastatrice')||'null');
-    if(old){ if(old.auto==null) old.auto=false; Object.assign(S,old); } } catch(e){} // chi usava già l'app tiene il suo lievito
+    if(old){ if(old.auto==null) old.auto=false; if(!old.preset) old.preset=null; Object.assign(S,old); } } catch(e){} // chi usava già l'app tiene il suo lievito
   if(S.nC==null || S.nR==null){ const c=S.countT||1; S.nC = S.div===1.5?0:c; S.nR = S.div===1.5?c:0; }
   const tegliaTxt=(c,r)=>[c?`${c} classic${c===1?'a':'he'}`:'', r?`${r} chien${r===1?'a':'e'}`:''].filter(Boolean).join(' + ');
   // l'olio ha un valore suo per tipo: in teglia di solito ci va, nella napoletana no
@@ -1230,6 +1240,30 @@ $('pmYes').onclick=()=>{
 };
 $('pmDel').onclick=()=>{ const id=editId; closePre(); ask("Jettà sta ricetta pronta?","'E rricette d' 'o quaderno nun se toccano.",()=>{ play('tear'); mine=mine.filter(x=>x.id!==id); if(PZ.S.preset===id) PZ.S.preset=null; saveMine(); PZ.render(); }); };
 PZ.onRender=markPresets;
+
+/* =====================================================
+   INFO — testo in italiano semplice, si apre con la "i"
+   ===================================================== */
+const INFO={
+  teglia:["Misura la base interna della teglia e scrivi i due lati in centimetri: l'app calcola quanto impasto serve.","<b>Classiche</b>: una sola base (area ÷ 2). <b>Chiene</b>: ripiene, con più impasto (area ÷ 1,5). Puoi farne di tutt'e due i tipi insieme.","Il disegno serve solo a darti un'idea: oltre i 50 cm non è in scala, ma i conti sì."],
+  panetto:["È il peso della pallina di impasto di ogni pizza. Con 250-280 g viene una napoletana normale; con meno è più sottile o più piccola.","Quante pizze fare lo scegli nella pagina dopo."],
+  preset:["Tocca una ricetta e le dosi si mettono da sole. Se non sai quale scegliere, vai con <b>Classico</b>.","Dopo puoi cambiare quello che vuoi in <b>Aggiusta 'e dosi</b>: il tasto diventa tratteggiato, ma la ricetta originale resta com'era.","<b>+ Fanne una toja</b> crea un tasto tuo, dalle dosi di adesso o da una ricetta del quaderno. <b>Cagna</b> lo modifica o lo elimina."],
+  dosi:["Tutte le percentuali si calcolano sulla farina: 65% di acqua vuol dire 650 g per 1 kg di farina.","<b>Acqua</b>: di più dà un impasto più leggero ma più appiccicoso. <b>Sale</b>: di solito 2,5-3%. <b>Olio</b>: ammorbidisce e fa croccante in teglia; nella napoletana non ci va.","<b>Lievito</b>: se muovi il cursore vale il tuo valore e il calcolo automatico si ferma. Per riaccenderlo tocca <b>Calcolalo tu</b>.","Il peso totale dell'impasto non cambia mai: si ridistribuiscono gli ingredienti."],
+  biga:["<b>Diretto</b>: impasti tutto in una volta.","<b>Cu 'a biga</b>: la sera prima mescoli poco una parte di farina, acqua e lievito, e la lasci 16-20 ore a circa 18°. Il giorno dopo aggiungi il resto: è il rinfresco. Più lavoro, più sapore.","Scegli quanta farina va nella biga e quanta acqua darle. 'O Cunto ti separa le due dosi."],
+  tempo:["Più tempo o più caldo, meno lievito. Scrivi i gradi della cucina e le ore da quando impasti a quando inforni: l'app calcola il lievito.","Se usi il frigo, segna a parte quelle ore. In <b>fore frigo</b> conta il tempo prima e dopo, anche quello per far tornare l'impasto a temperatura.","È una stima: guarda sempre l'impasto. Se cresce troppo in fretta, inforna prima o mettilo in frigo.","Con la biga questo calcolo non si usa: il lievito è l'1% della farina della biga."],
+  farina:["È solo un appunto: non cambia le dosi, ma ti ritrovi la farina nel quaderno.","La <b>W</b> sul pacco dice quanto è forte. Per lievitazioni lunghe, molta acqua o biga scegline una forte, da W 280 in su."],
+  cunto:["Qui ci sono i grammi da pesare. Il lievito secco è in alternativa a quello fresco, non in aggiunta.","<b>Astipa</b> salva la ricetta nel quaderno, dove aggiungi voto, foto e appunti. <b>Copia</b> la prepara da incollare in un messaggio. <b>Accummincia 'a capo</b> torna alla scelta della pizza."]
+};
+document.querySelectorAll('[data-info]').forEach(el=>{
+  const k=el.dataset.info, name=el.textContent.trim(), b=document.createElement('button'), box=document.createElement('div');
+  b.type='button'; b.className='ibtn'; b.textContent='i'; b.setAttribute('aria-label','Informazioni: '+name);
+  b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls','info-'+k);
+  box.className='info'; box.id='info-'+k; box.hidden=true; box.innerHTML=INFO[k].map(x=>`<p>${x}</p>`).join('');
+  el.append(b); (el.closest('.pre-head')||el).after(box);
+  b.onclick=()=>{ const open=box.hidden;
+    document.querySelectorAll('.info').forEach(x=>x.hidden=true); document.querySelectorAll('.ibtn').forEach(x=>x.setAttribute('aria-expanded','false'));
+    box.hidden=!open; b.setAttribute('aria-expanded',open); play('pop'); };
+});
 
 /* ---- salva ricetta ---- */
 $('saveRec').addEventListener('click',async()=>{
