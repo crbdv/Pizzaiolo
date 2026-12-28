@@ -149,7 +149,8 @@ h2{font-family:Shrikhand,cursive;font-weight:400;font-size:30px;color:var(--char
 .toggle button small{display:block;font-family:"Courier Prime",monospace;font-size:11px;font-weight:400;opacity:.7}
 .toggle button.on{background:var(--tomato);color:var(--mozz)}
 
-.kinds{margin-top:16px;display:grid;gap:12px}
+.kinds-h{margin-top:18px}
+.kinds{margin-top:4px;display:grid;gap:12px}
 .kind{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--flour);border:2px dashed rgba(42,25,18,.35);border-radius:14px;padding:10px 10px 10px 12px}
 .kind b{font-weight:800;font-size:17px;display:block}
 .kind small{font-family:"Courier Prime",monospace;font-size:12px;color:var(--steel);display:block;margin-top:2px}
@@ -225,11 +226,17 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border:0;background:u
 #tune{padding-top:18px}
 /* info a scomparsa */
 .ibtn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:8px;vertical-align:middle;border:2px solid var(--azzurro);border-radius:50%;background:transparent;color:var(--azzurro);font:700 15px/1 Georgia,serif;font-style:italic;letter-spacing:0;text-transform:none;cursor:pointer;flex:none}
-.ibtn::after{content:"";position:absolute;inset:-11px}
+.ibtn::after{content:"";position:absolute;inset:-9px}
 .ibtn[aria-expanded=true]{background:var(--azzurro);color:var(--mozz)}
 .lbl:has(.ibtn){display:flex;align-items:center}
 .info{background:#e4edf5;border-left:4px solid var(--azzurro);border-radius:10px;padding:11px 13px;margin:4px 0 14px;font:400 14.5px/1.45 "Bricolage Grotesque",system-ui,sans-serif;color:var(--char);text-align:left}
 .info[hidden]{display:none}
+.dr-head .ibtn{border-color:var(--mozz);color:var(--mozz);text-shadow:none}
+.dr-head .ibtn[aria-expanded=true]{background:var(--mozz);color:var(--azzurro)}
+.dr-head .xbtn{flex:none}
+.dr-head h3:has(.ibtn){font-size:22px;white-space:nowrap}
+#s1 h2:has(.ibtn){font-size:27px}
+.dr-head+.info{margin:12px 14px 4px;flex:none}
 .info p+p{margin-top:7px}
 /* tiempo e temperatura */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -459,7 +466,7 @@ button:focus:not(:focus-visible){outline:none}
 
   <!-- STEP 1 -->
   <section id="s1" class="on">
-    <h2>Che facimm' stasera?</h2>
+    <h2 data-info="pizza">Che facimm' stasera?</h2>
     <p class="sub">Scigli 'a pizza, 'e cunte 'e faccio io. Tu pienz' sulo a mangià.</p>
     <div class="choices">
       <button class="choice" data-type="tonda">
@@ -508,6 +515,7 @@ button:focus:not(:focus-visible){outline:none}
           <div class="num"><button data-step="L2:-1" aria-label="meno">−</button><input id="L2" type="number" inputmode="decimal" value="30"><button data-step="L2:1" aria-label="più">+</button></div>
         </div>
       </div>
+      <span class="lbl kinds-h" data-info="tipi">Quanta teglie?</span>
       <div class="kinds">
         <div class="kind"><div><b>Classiche</b><small id="kC"></small></div>
           <div class="num sm"><button data-step="nC:-1" aria-label="meno classiche">−</button><input id="nC" type="number" inputmode="numeric" value="1" aria-label="Teglie classiche"><button data-step="nC:1" aria-label="più classiche">+</button></div></div>
@@ -525,7 +533,7 @@ button:focus:not(:focus-visible){outline:none}
     <p class="sub">Né troppo né poco: 'o giusto, comme dice mammà.</p>
     <div class="board">
       <div class="balls" id="balls"></div>
-      <span class="lbl">O dimme tu quanto</span>
+      <span class="lbl" data-info="peso">O dimme tu quanto</span>
       <div class="num"><button data-step="ball:-5" aria-label="meno">−</button><input id="ball" type="number" inputmode="numeric" value="260"><span class="unit">g</span><button data-step="ball:5" aria-label="più">+</button></div>
     </div>
     <button class="btn" data-next>Jammo nnanz' →</button>
@@ -638,7 +646,7 @@ button:focus:not(:focus-visible){outline:none}
 <div class="toast" id="toast">Ricetta copiata!</div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Ricettario">
-  <div class="dr-head"><h3>'O Quaderno 'e Nonna</h3><button class="xbtn" id="drClose" aria-label="Chiudi">✕</button></div>
+  <div class="dr-head"><h3 data-info="quaderno">'O Quaderno 'e Nonna</h3><button class="xbtn" id="drClose" aria-label="Chiudi">✕</button></div>
   <div class="dr-body" id="drBody"></div>
 </aside>
 <div class="lb" id="lb"><img id="lbImg" alt="Foto dell'impasto"><div class="row2"><button class="del" id="lbDel">Jetta 'a foto</button><button id="lbClose">Chiudi</button></div></div>
@@ -1245,8 +1253,12 @@ PZ.onRender=markPresets;
    INFO — testo in italiano semplice, si apre con la "i"
    ===================================================== */
 const INFO={
-  teglia:["Misura la base interna della teglia e scrivi i due lati in centimetri: l'app calcola quanto impasto serve.","<b>Classiche</b>: una sola base (area ÷ 2). <b>Chiene</b>: ripiene, con più impasto (area ÷ 1,5). Puoi farne di tutt'e due i tipi insieme.","Il disegno serve solo a darti un'idea: oltre i 50 cm non è in scala, ma i conti sì."],
-  panetto:["È il peso della pallina di impasto di ogni pizza. Con 250-280 g viene una napoletana normale; con meno è più sottile o più piccola.","Quante pizze fare lo scegli nella pagina dopo."],
+  pizza:["Scegli che pizza vuoi fare: si passa da soli alla pagina dopo.","<b>Napoletana</b>: tonda, si calcola a panetti, uno per pizza. Senza olio e meglio con un forno molto caldo.","<b>In teglia</b>: si calcola dalla misura della teglia. Adatta al forno di casa.","I numeri 1, 2 e 3 in alto ti riportano indietro quando vuoi, senza perdere niente. Le ricette salvate stanno nel <b>Quaderno</b>."],
+  teglia:["Misura la base interna della teglia e metti i due lati in centimetri, con + e − o scrivendo il numero. Tieni premuto per andare veloce.","Il disegno serve solo a darti un'idea: oltre i 50 cm non è in scala, ma i conti sì."],
+  tipi:["<b>Classiche</b>: una sola base. Grammi di impasto = lato 1 × lato 2 ÷ 2.","<b>Chiene</b>: ripiene, ci vuole più impasto. Si divide per 1,5 invece che per 2.","Puoi farne di tutt'e due i tipi: il totale in basso le somma. Le teglie devono avere la stessa misura."],
+  panetto:["Il panetto è la pallina di impasto di una pizza. Tocca un peso già pronto.","Se non sai quale scegliere, 250-260 g vanno bene per una napoletana normale. Con meno peso viene più piccola o più sottile."],
+  peso:["Se vuoi un peso diverso da quelli sopra, mettilo qui: da 100 a 600 g.","Quante pizze fare lo scegli nella pagina 3."],
+  quaderno:["Qui trovi le ricette salvate con <b>Astipa</b>. Tocca una ricetta per darle un voto, segnare i problemi e aggiungere appunti e foto.","<b>Rifacimmola!</b> ricarica le stesse dosi. <b>Fanne na ricetta pronta</b> la trasforma in un tasto della pagina 3.","Tutto resta solo su questo telefono: ogni tanto usa <b>Esporta</b> per tenerne una copia, e <b>Importa</b> per riaverla."],
   preset:["Tocca una ricetta e le dosi si mettono da sole. Se non sai quale scegliere, vai con <b>Classico</b>.","Dopo puoi cambiare quello che vuoi in <b>Aggiusta 'e dosi</b>: il tasto diventa tratteggiato, ma la ricetta originale resta com'era.","<b>+ Fanne una toja</b> crea un tasto tuo, dalle dosi di adesso o da una ricetta del quaderno. <b>Cagna</b> lo modifica o lo elimina."],
   dosi:["Tutte le percentuali si calcolano sulla farina: 65% di acqua vuol dire 650 g per 1 kg di farina.","<b>Acqua</b>: di più dà un impasto più leggero ma più appiccicoso. <b>Sale</b>: di solito 2,5-3%. <b>Olio</b>: ammorbidisce e fa croccante in teglia; nella napoletana non ci va.","<b>Lievito</b>: se muovi il cursore vale il tuo valore e il calcolo automatico si ferma. Per riaccenderlo tocca <b>Calcolalo tu</b>.","Il peso totale dell'impasto non cambia mai: si ridistribuiscono gli ingredienti."],
   biga:["<b>Diretto</b>: impasti tutto in una volta.","<b>Cu 'a biga</b>: la sera prima mescoli poco una parte di farina, acqua e lievito, e la lasci 16-20 ore a circa 18°. Il giorno dopo aggiungi il resto: è il rinfresco. Più lavoro, più sapore.","Scegli quanta farina va nella biga e quanta acqua darle. 'O Cunto ti separa le due dosi."],
@@ -1254,14 +1266,16 @@ const INFO={
   farina:["È solo un appunto: non cambia le dosi, ma ti ritrovi la farina nel quaderno.","La <b>W</b> sul pacco dice quanto è forte. Per lievitazioni lunghe, molta acqua o biga scegline una forte, da W 280 in su."],
   cunto:["Qui ci sono i grammi da pesare. Il lievito secco è in alternativa a quello fresco, non in aggiunta.","<b>Astipa</b> salva la ricetta nel quaderno, dove aggiungi voto, foto e appunti. <b>Copia</b> la prepara da incollare in un messaggio. <b>Accummincia 'a capo</b> torna alla scelta della pizza."]
 };
+// chiuse all'avvio e a ogni cambio pagina: si aprono solo toccando la "i"
+function closeInfo(){ document.querySelectorAll('.info').forEach(x=>x.hidden=true); document.querySelectorAll('.ibtn').forEach(x=>x.setAttribute('aria-expanded','false')); }
+document.addEventListener('click',e=>{ if(e.target.closest('.choice,[data-next],.ribbon button,#restart,#bBook,#drClose,#scrim,#dUse,.rc')) closeInfo(); });
 document.querySelectorAll('[data-info]').forEach(el=>{
   const k=el.dataset.info, name=el.textContent.trim(), b=document.createElement('button'), box=document.createElement('div');
   b.type='button'; b.className='ibtn'; b.textContent='i'; b.setAttribute('aria-label','Informazioni: '+name);
   b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls','info-'+k);
   box.className='info'; box.id='info-'+k; box.hidden=true; box.innerHTML=INFO[k].map(x=>`<p>${x}</p>`).join('');
-  el.append(b); (el.closest('.pre-head')||el).after(box);
-  b.onclick=()=>{ const open=box.hidden;
-    document.querySelectorAll('.info').forEach(x=>x.hidden=true); document.querySelectorAll('.ibtn').forEach(x=>x.setAttribute('aria-expanded','false'));
+  el.append(b); (el.closest('.pre-head,.dr-head')||el).after(box);
+  b.onclick=()=>{ const open=box.hidden; closeInfo();
     box.hidden=!open; b.setAttribute('aria-expanded',open); play('pop'); };
 });
 
