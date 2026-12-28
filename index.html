@@ -665,7 +665,7 @@ button:focus:not(:focus-visible){outline:none}
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:65, yeast:1, salt:2.5, oilT:3, oilN:0, biga:false, bigaP:50, bigaH:45, auto:true, temp:21, hours:8, fridge:0, preset:'classico', step:1 };
+  const S = { flour:'', type:null, L1:40, L2:30, div:2, ball:260, countT:3, countN:6, hyd:65, yeast:1, salt:2.5, oilT:0, oilN:0, biga:false, bigaP:50, bigaH:45, auto:true, temp:21, hours:8, fridge:0, preset:'classico', step:1 };
   try { const old=JSON.parse(localStorage.getItem('impastatrice')||'null');
     if(old){ if(old.auto==null) old.auto=false; if(!old.preset) old.preset=null; Object.assign(S,old); } } catch(e){} // chi usava già l'app tiene il suo lievito
   if(S.nC==null || S.nR==null){ const c=S.countT||1; S.nC = S.div===1.5?0:c; S.nR = S.div===1.5?c:0; }
@@ -1173,7 +1173,7 @@ const PIC = {
   biga:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 20c0-3 2-5 5-5 0-4 4-6 7-4 3-3 8-1 8 3 3 0 5 3 4 6z" fill="#fffbf2" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/><path d="M4 20h32c0 8-6 14-16 14S4 28 4 20z" fill="#c3311b" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/></svg>`,
   mine:`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34C9 26 5 20 5 14.500A8 8 0 0 1 20 11a8 8 0 0 1 15 3.500C35 20 31 26 20 34z" fill="#2e5b36" stroke="#2a1912" stroke-width="2.500" stroke-linejoin="round"/></svg>` };
 const HOUSE=[
-  {id:'classico', name:'Classico', pic:'dir', hyd:65, salt:2.5, oil:null, biga:0, bigaH:45, txt:"Facile e sicuro: pe' chi accummencia"},
+  {id:'classico', name:'Classico', pic:'dir', hyd:65, salt:2.5, oil:0, biga:0, bigaH:45, txt:"Facile e sicuro: pe' chi accummencia"},
   {id:'alta', name:'Alta idratazione', pic:'wet', hyd:75, salt:2.5, oil:null, biga:0, bigaH:45, txt:"Chiena 'e bolle, ma azzecca: ce vo' farina forte"},
   {id:'biga', name:'Biga e rinfresco', pic:'biga', hyd:70, salt:2.5, oil:null, biga:50, bigaH:45, txt:"Metà farina 'a sera primma: cchiù sapore"} ];
 const okPre=p=>p && typeof p.id==='string' && typeof p.name==='string' && ['hyd','salt','yeast'].every(k=>Number.isFinite(p[k]));
