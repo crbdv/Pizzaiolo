@@ -1,7 +1,7 @@
 {
   "name": "'O Pizzaiuolo — calcolo impasto pizza",
   "short_name": "Pizzaiuolo",
-  "description": "Calcolatore ufficiale d' 'a pizza: napoletana e in teglia, con quaderno delle ricette.",
+  "description": "'A nonna faceva a uocchio, tu no: napoletana e in teglia, con quaderno delle ricette.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",

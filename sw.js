@@ -1,5 +1,5 @@
 // 'O Pizzaiuolo — service worker: app disponibile anche senza rete
-const CACHE = 'pizzaiuolo-v13';
+const CACHE = 'pizzaiuolo-v21';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-180.png'];
 
 self.addEventListener('install', e => {
@@ -18,8 +18,8 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match('./index.html')));
     return;
   }
-  // file dell'app e font Google: prima la copia, poi la rete
-  if (url.origin === location.origin || url.host.endsWith('fonts.googleapis.com') || url.host.endsWith('fonts.gstatic.com')) {
+  // file dell'app: prima la copia, poi la rete
+  if (url.origin === location.origin) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
       if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
       return r;
