@@ -293,7 +293,12 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border:0;background:u
 .modal .linkb{border:0;border-radius:0;color:var(--azzurro)}
 .modal .linkb.del{display:block;margin:8px auto 0;color:var(--tomato-d)}
 .modal .linkb[hidden]{display:none}
-#bigaOpts{margin-top:20px}
+#bigaOpts{margin-top:12px}
+.row-h small{font:500 13px Fredoka,system-ui,sans-serif;text-transform:none;color:var(--steel);white-space:nowrap}.row-h[hidden]{display:none}
+.fisso{display:flex;gap:10px;align-items:center;border:2.5px solid var(--char);border-radius:13px;background:var(--flour);padding:10px 12px;margin-top:16px}
+.fisso svg{width:28px;flex:none}.fisso b{display:block;font-weight:700;font-size:15px}.fisso small{display:block;font-size:13px;line-height:1.3;color:var(--steel)}
+.stacco{display:flex;align-items:center;gap:10px;margin:22px 0 16px;font:700 13px Fredoka,system-ui,sans-serif;text-transform:uppercase;color:var(--mozz)}
+.stacco::before,.stacco::after{content:"";flex:1;border-top:4px solid var(--char);border-radius:4px}.stacco span{background:var(--char);border-radius:999px;padding:4px 12px}
 #tune .dial.oil{margin-bottom:24px}
 .row-h{font-family:"Lilita One",Fredoka,sans-serif;font-weight:700;font-size:23px;line-height:1.1;color:var(--tomato);margin:12px 0 4px}
 
@@ -710,15 +715,31 @@ button:focus:not(:focus-visible){outline:none}
       <button class="tune" id="tuneBtn" aria-expanded="false" aria-controls="tune"><span>Aggiusta 'e dosi<small>e dettagli p' 'e cchiù esperti</small></span><i aria-hidden="true"></i></button>
       <div id="tune" hidden>
       <span class="lbl" data-info="dosi">'E percentuale</span>
+      <div id="bigaOpts" hidden>
+        <div class="row-h">1 · 'A biga <small>'a sera primma</small></div>
+        <div class="dial biga">
+          <div class="dial-top"><span class="lbl">Farina 'int' 'a biga</span><output id="oB"></output></div>
+          <input type="range" id="bigaP" min="10" max="100" step="5" aria-label="Percentuale di farina nella biga">
+          <div class="hint" id="bHint"></div>
+        </div>
+        <div class="dial water">
+          <div class="dial-top"><span class="lbl">Acqua d' 'a biga</span><output id="oBH"></output></div>
+          <input type="range" id="bigaH" min="40" max="60" step="1" aria-label="Idratazione della biga">
+          <div class="hint" id="bhHint"></div>
+        </div>
+        <div class="fisso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#2a1912" stroke-width="2.6"/><rect x="4" y="11" width="16" height="10" rx="2.5" fill="#f2c230" stroke="#2a1912" stroke-width="2.2"/></svg><div><b>Lievito d' 'a biga: fisso a 1%</b><small id="byHint"></small></div></div>
+        <div class="stacco"><span>biga + rinfresco</span></div>
+        <div class="row-h">2 · Tutto 'o mpasto</div>
+      </div>
       <div class="dial water">
         <div class="dial-top"><span class="lbl">Acqua (idratazione)</span><output id="oH">68<small>%</small></output></div>
         <input type="range" id="hyd" min="50" max="100" step="1" value="68">
         <div class="hint" id="hHint"></div>
       </div>
       <div class="dial yeast">
-        <div class="dial-top"><span class="lbl">Lievito fresco</span><output id="oY">1,00<small>%</small></output></div>
+        <div class="dial-top"><span class="lbl" id="yLbl">Lievito fresco</span><output id="oY">1,00<small>%</small></output></div>
         <input type="range" id="yeast" min="0.01" max="3" step="0.01" value="1">
-        <div class="hint">'ncoppa 'a farina · secco ≈ un terzo (ma 'o fresco è n'ata cosa)</div>
+        <div class="hint" id="yHint">'ncoppa 'a farina · secco ≈ un terzo (ma 'o fresco è n'ata cosa)</div>
       </div>
       <div class="dial salt">
         <div class="dial-top"><span class="lbl">Sale</span><output id="oS">2,7<small>%</small></output></div>
@@ -730,18 +751,6 @@ button:focus:not(:focus-visible){outline:none}
         <input type="range" id="oil" min="0" max="20" step="0.5" value="3" aria-label="Olio">
         <div class="hint" id="oHint"></div>
       </div>
-      <div id="bigaOpts" hidden>
-        <div class="dial biga">
-          <div class="dial-top"><span class="lbl">Farina 'int' 'a biga</span><output id="oB"></output></div>
-          <input type="range" id="bigaP" min="10" max="100" step="5" aria-label="Percentuale di farina nella biga">
-          <div class="hint" id="bHint"></div>
-        </div>
-        <div class="dial water">
-          <div class="dial-top"><span class="lbl">Acqua d' 'a biga</span><output id="oBH"></output></div>
-          <input type="range" id="bigaH" min="40" max="60" step="1" aria-label="Idratazione della biga">
-          <div class="hint" id="bhHint"></div>
-        </div>
-      </div>
       </div>
     </div>
     <div class="ticket-wrap"><div class="ticket" id="ticket">
@@ -751,13 +760,14 @@ button:focus:not(:focus-visible){outline:none}
       <div class="meta" id="tFlour" style="margin-top:-8px"></div>
       <div class="meta" id="tTime" style="margin-top:-8px"></div>
       <hr>
+      <div id="rBiga"></div>
+      <div class="row-h" id="rTotH" hidden>In tutto <small>biga e rinfresco 'nzieme</small></div>
       <div class="row"><span class="nm">Farina</span><span class="dots"></span><span class="val" id="rF"></span></div>
       <div class="row"><span class="nm">Acqua</span><span class="dots"></span><span class="val" id="rW"></span></div>
       <div class="row"><span class="nm">Sale</span><span class="dots"></span><span class="val" id="rS"></span></div>
       <div class="row" id="rOrow"><span class="nm">Olio</span><span class="dots"></span><span class="val" id="rO"></span></div>
       <div class="row"><span class="nm">Lievito fresco</span><span class="dots"></span><span class="val" id="rY"></span></div>
       <div class="row"><span class="nm"><em>o secco (si proprio…)</em></span><span class="dots"></span><span class="val" id="rYd" style="opacity:.7"></span></div>
-      <div id="rBiga"></div>
       <div class="note" id="tHyd" style="display:none"></div>
       <div id="rFasi"></div>
       <hr>
@@ -988,13 +998,13 @@ button:focus:not(:focus-visible){outline:none}
   const BIGA_Y=.01; // lievito fresco: 1% della farina della biga
   // righe [nome, dose] per biga e rinfresco; b = {flour,water,yeast} della biga, R = totali
   function bigaRows(b,R){
-    const z=v=>v>.005, one=[['Farina',g(b.flour)],['Acqua',g(b.water)],['Lievito fresco',gy(b.yeast)]];
+    const z=v=>v>.005, one=[['Farina',g(b.flour)],['Acqua',g(b.water)],[Math.abs(b.yeast-b.flour*BIGA_Y)<.05?'Lievito fresco (fisso, 1%)':'Lievito fresco',gy(b.yeast)]];
     const two=[]; const f=R.flour-b.flour, w=R.water-b.water, y=R.yeast-b.yeast;
     if(f>.5) two.push(['Farina',g(f)]); if(w>.5) two.push(['Acqua',g(w)]);
     two.push(['Sale',gy(R.salt)]); if(z(R.oil)) two.push(['Olio',gy(R.oil)]); if(z(y)) two.push(['Lievito fresco',gy(y)]);
-    return [["'A biga (primma)",one],["'O rinfresco (doppo)",two]];
+    return [["1 · 'A biga (primma)",one],["2 · 'O rinfresco (doppo)",two]];
   }
-  const bigaHTML=(b,R)=>bigaRows(b,R).map(([t,rows])=>`<hr><div class="row-h">${t}</div>`+rows.map(([n,v])=>`<div class="row"><span class="nm">${n}</span><span class="dots"></span><span class="val">${v}</span></div>`).join('')).join('');
+  const bigaHTML=(b,R)=>bigaRows(b,R).map(([t,rows],i)=>(i?`<div class="stacco"><span>'o juorno doppo</span></div>`:'')+`<div class="row-h">${t}</div>`+rows.map(([n,v])=>`<div class="row"><span class="nm">${n}</span><span class="dots"></span><span class="val">${v}</span></div>`).join('')).join('');
 
   function hydHint(h){
     if(h<58) return "Tuosta comme 'a capa 'e zi' Peppe";
@@ -1038,6 +1048,8 @@ button:focus:not(:focus-visible){outline:none}
     document.querySelectorAll('.ball').forEach(b=>b.classList.toggle('on', +b.dataset.w===S.ball));
 
     // sliders
+    const yMin=S.biga?S.bigaP*BIGA_Y:.01; if(S.biga&&S.yeast<yMin) S.yeast=yMin; // 'o lievito d' 'a biga è fisso: sotto nun se scenne
+    $('yeast').min=yMin;
     $('hyd').value=S.hyd; $('yeast').value=S.yeast; $('salt').value=S.salt;
     $('oil').value=S[oilKey()];
     $('bigaP').value=S.bigaP; $('bigaH').value=S.bigaH;
@@ -1051,6 +1063,8 @@ button:focus:not(:focus-visible){outline:none}
 
     document.querySelectorAll('[data-biga]').forEach(b=>{ const on=(b.dataset.biga==='1')===!!S.biga; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
     $('bigaOpts').hidden=!S.biga;
+    $('yLbl').textContent=S.biga?'Lievito fresco totale':'Lievito fresco';
+    $('yHint').textContent=S.biga?`${fmt(yMin,2)}% sta già 'int' 'a biga (fisso) · ${S.yeast-yMin>.004?fmt(S.yeast-yMin,2)+"% 'o miette dint' 'o rinfresco":"dint' 'o rinfresco nun ce ne vo' cchiù"}`:"'ncoppa 'a farina · secco ≈ un terzo (ma 'o fresco è n'ata cosa)";
     $('oB').innerHTML=`${fmt(S.bigaP)}<small>%</small>`;
     $('oBH').innerHTML=`${fmt(S.bigaH)}<small>%</small>`;
     $('bHint').textContent = S.bigaP===100 ? "Tutta biga: ce vo' pacienza e braccia" : S.bigaP>=60 ? "Assaje biga: farina forte, me raccumanno" : "'ncoppa a tutt' 'a farina";
@@ -1074,11 +1088,12 @@ button:focus:not(:focus-visible){outline:none}
     $('yOutD').textContent=gy(r.yeast/3);
     $('yPct').textContent=`${fmt(S.yeast,2)}% d' 'a farina`; $('yPctD').textContent=`${fmt(S.yeast/3,2)}% d' 'a farina`;
     $('yNote').textContent = !S.auto ? "Miso a mano 'a te"
-      : S.biga ? `Biga e rinfresco, pe' ${fmt(hoursR())} h dopp' 'o rinfresco`
+      : S.biga ? `${gy(r.biga.yeast)} 'int' 'a biga (fisso)${r.yeast-r.biga.yeast>.005?` + ${gy(r.yeast-r.biga.yeast)} dint' 'o rinfresco`:": dint' 'o rinfresco nun ce ne vo' cchiù"}`
       : raw>3 ? "Troppo ampressa: dalle cchiù ore" : raw<.02 ? "Troppe ore ô ccavero: miettela 'int' 'o frigo" : `Pe' ${timeTxt(S)}`;
     $('tTime').textContent = S.auto&&!S.biga ? timeTxt(S) : ''; $('tTime').style.display=$('tTime').textContent?'':'none';
-    $('rBiga').innerHTML = r.biga ? bigaHTML(r.biga,r) : '';
-    $('bhHint').textContent = r.biga && r.biga.capped ? `L'acqua d' 'a ricetta nun abbasta: 'a biga se ferma a ${fmt(r.biga.hyd)}%` : "'ncoppa 'a farina d' 'a biga · lievito fresco 1%";
+    $('rBiga').innerHTML = r.biga ? bigaHTML(r.biga,r)+'<hr>' : ''; $('rTotH').hidden=!r.biga;
+    $('bhHint').textContent = r.biga && r.biga.capped ? `L'acqua d' 'a ricetta nun abbasta: 'a biga se ferma a ${fmt(r.biga.hyd)}%` : "'ncoppa 'a farina d' 'a biga";
+    $('byHint').textContent = r.biga ? `${gy(r.biga.yeast)} fresco (o ${gy(r.biga.yeast/3)} secco) 'ncopp' a ${g(r.biga.flour)} 'e farina. Nun se tocca: 'e ore cagnano sulo 'o lievito d' 'o rinfresco.` : '';
     $('rT').textContent=g(r.total);
     const f=phases();
     $('sched').innerHTML = f ? f.list.map(([n,d,h])=>h===undefined?`<li class="h">${n}</li>`:`<li><span><b>${n}</b><small>${d}</small></span><strong>${hm(h)}</strong></li>`).join('') : '';
@@ -1111,10 +1126,10 @@ button:focus:not(:focus-visible){outline:none}
     const txt=`${head}
 ${S.flour?'Farina: '+S.flour+'\n':''}Idratazione ${fmt(S.hyd)}% · Sale ${fmt(S.salt,1)}% · Lievito ${fmt(S.yeast,2)}%${S.auto&&!S.biga?` (${timeTxt(S)})`:''}${r.oil?` · Olio ${fmt(r.oilPct,1)}%`:''}
 
-Farina: ${g(r.flour)}
+${r.biga?`Biga: ${fmt(r.biga.pct)}% della farina, idratazione ${fmt(r.biga.hyd)}%, lievito fisso 1%`+bigaRows(r.biga,r).map(([t,rows])=>`\n\n${t}\n`+rows.map(x=>x.join(': ')).join('\n')).join('')+`\n\nIn tutto\n`:''}Farina: ${g(r.flour)}
 Acqua: ${g(r.water)}
 Sale: ${gy(r.salt)}${r.oil?`\nOlio: ${gy(r.oil)}`:''}
-Lievito fresco: ${gy(r.yeast)} (secco ${gy(r.yeast/3)})${r.biga?`\n\nBiga: ${fmt(r.biga.pct)}% della farina, idratazione ${fmt(r.biga.hyd)}%`+bigaRows(r.biga,r).map(([t,rows])=>`\n\n${t}\n`+rows.map(x=>x.join(': ')).join('\n')).join(''):''}
+Lievito fresco: ${gy(r.yeast)} (secco ${gy(r.yeast/3)})
 
 ${phases()?phases().list.filter(x=>x.length>1).map(x=>x[0]+': '+hm(x[2])).join(' · ')+'\n':''}Impasto totale: ${g(r.total)} — ${S.type==='teglia' ? [S.nC?`classica ${g(r.pc)} l'una`:'', S.nR?`chiena ${g(r.pr)} l'una`:''].filter(Boolean).join(', ') : g(r.per)+' per panetto'}`;
     let ok=false;
@@ -1602,7 +1617,7 @@ const INFO={
   quaderno:["Qui trovi le ricette salvate con <b>Astipa</b>. Tocca una ricetta per darle un voto, segnare i problemi e aggiungere appunti e foto.","<b>Rifacimmola!</b> ricarica le stesse dosi. <b>Fanne na ricetta pronta</b> la trasforma in un tasto della pagina 3.","Tutto resta solo su questo telefono: ogni tanto usa <b>Esporta</b> per tenerne una copia, e <b>Importa</b> per riaverla."],
   preset:["Tocca una ricetta e le dosi si mettono da sole. Se non sai quale scegliere, vai con <b>Napulitan</b>.","Dopo puoi cambiare quello che vuoi in <b>Aggiusta 'e dosi</b>, dove trovi anche le percentuali: il tasto diventa tratteggiato, ma la ricetta originale resta com'era.","<b>+ Fanne una toja</b> crea un tasto tuo, dalle dosi di adesso o da una ricetta del quaderno. <b>Cagna</b> lo modifica o lo elimina."],
   dosi:["Tutte le percentuali si calcolano sulla farina: 65% di acqua vuol dire 650 g per 1 kg di farina.","<b>Acqua</b>: di più dà un impasto più leggero ma più appiccicoso. <b>Sale</b>: di solito 2,5-3%. <b>Olio</b>: ammorbidisce e fa croccante in teglia; nella napoletana non ci va.","<b>Lievito</b>: se muovi il cursore vale il tuo valore e il calcolo automatico si ferma. Per riaccenderlo tocca <b>Calcolalo tu</b>.","Il peso totale dell'impasto non cambia mai: si ridistribuiscono gli ingredienti."],
-  biga:["<b>Diretto</b>: impasti tutto in una volta.","<b>'A biga</b>: la sera prima mescoli poco una parte di farina, acqua e lievito, e la lasci riposare coperta in frigo per 10-14 ore. Le <b>ore 'e crescita</b> sono quelle che passano dal rinfresco alla cottura. Il giorno dopo aggiungi il resto: è il rinfresco. Più lavoro, più sapore.","In <b>Aggiusta 'e dosi</b> scegli quanta farina va nella biga e quanta acqua darle. 'O Cunto ti separa le due dosi."],
+  biga:["<b>Diretto</b>: impasti tutto in una volta.","<b>'A biga</b>: la sera prima mescoli poco una parte di farina, acqua e lievito, e la lasci riposare coperta in frigo per 10-14 ore. Le <b>ore 'e crescita</b> sono quelle che passano dal rinfresco alla cottura. Il giorno dopo aggiungi il resto: è il rinfresco. Più lavoro, più sapore.","In <b>Aggiusta 'e dosi</b> scegli quanta farina va nella biga e quanta acqua darle. 'O Cunto ti separa le due dosi.","Il <b>lievito della biga è fisso</b>: 1% di fresco sulla farina della biga. Se cambi ore o lievito totale, cambia solo quello del rinfresco."],
   tempo:["Scrivi i gradi della cucina e le ore da quando impasti a quando inforni: nel riquadro giallo trovi quanto lievito mettere. Più tempo o più caldo, meno lievito.","<b>Fresco</b> è il cubetto, <b>secco</b> è la bustina: metti l'uno <b>o</b> l'altro, mai tutt'e due. Sotto 1 grammo serve un bilancino di precisione.","Se usi il frigo, segna a parte quelle ore. In <b>fore frigo</b> conta il tempo prima e dopo, anche quello per far tornare l'impasto a temperatura.","È una stima: guarda sempre l'impasto. Se cresce troppo in fretta, inforna prima o mettilo in frigo.","Con la biga: nella biga il lievito è l'1% della sua farina. Le ore che scegli sono quelle dopo il rinfresco."],
   fasi:["<b>Questi tempi sono un'indicazione</b>, non una regola: farina, temperatura e acqua li cambiano.","<b>Puntata</b>: il primo riposo, con l'impasto tutto intero. <b>Appretto</b>: il secondo, dopo aver fatto i panetti.","Il panetto è pronto quando si è allargato e si stende senza tornare indietro.","Come sono calcolati: senza frigo, circa un quarto delle ore in puntata e il resto in appretto (come nella pizza napoletana STG). Col frigo, circa un'ora di puntata, poi frigo, poi panetti fuori (come nella teglia alla romana).","<b>Con la biga</b>: prima la biga riposa coperta in frigo per 10-14 ore. Dopo il rinfresco scegli tu le ore fino al forno: meno ore, più lievito aggiunto nel rinfresco. È una stima. La puntata si può saltare."],
   farina:["È facoltativo: se non la metti, la ricetta funziona lo stesso. Puoi sceglierne una, unirne fino a 4, crearne una tua o scrivere solo il nome.","Col catalogo compare l'<b>acqua consigliata</b>. È solo un consiglio: le dosi non cambiano. Per i mix è una media pesata, quindi una stima.","I valori vengono da schede e cataloghi trovati online e cambiano tra lotti: controlla il pacco.","La <b>W</b> sul pacco dice quanto è forte. Per lievitazioni lunghe, molta acqua o biga scegline una forte, da W 280 in su."],
@@ -1705,13 +1720,13 @@ function renderDetail(r){
       <div class="dt">${esc(DT.format(new Date(r.createdAt||0)))}</div>
       <h4>${esc(title(r))}</h4>
       <div class="ds" style="font-size:13px;color:var(--steel);margin-bottom:8px">${esc(desc(r))}</div>
+      ${+R.bf?PZ.bigaHTML({flour:+R.bf,water:+R.bw||0,yeast:+R.by||0},{flour:+R.flour||0,water:+R.water||0,yeast:+R.yeast||0,salt:+R.salt||0,oil:+R.oil||0})+`<hr><div class="row-h">In tutto</div>`:''}
       <div class="row"><span class="nm">Farina</span><span class="dots"></span><span class="val">${esc(PZ.g(+R.flour||0))}</span></div>
       <div class="row"><span class="nm">Acqua</span><span class="dots"></span><span class="val">${esc(PZ.g(+R.water||0))}</span></div>
       <div class="row"><span class="nm">Sale</span><span class="dots"></span><span class="val">${esc(PZ.gy(+R.salt||0))}</span></div>
       ${+R.oil?`<div class="row"><span class="nm">Olio</span><span class="dots"></span><span class="val">${esc(PZ.gy(+R.oil))}</span></div>`:''}
       <div class="row"><span class="nm">Lievito</span><span class="dots"></span><span class="val">${esc(PZ.gy(+R.yeast||0))}</span></div>
       <div class="row"><span class="nm"><b>Impasto</b></span><span class="dots"></span><span class="val">${esc(PZ.g(+R.total||0))}</span></div>
-      ${+R.bf?PZ.bigaHTML({flour:+R.bf,water:+R.bw||0,yeast:+R.by||0},{flour:+R.flour||0,water:+R.water||0,yeast:+R.yeast||0,salt:+R.salt||0,oil:+R.oil||0}):''}
     </div>
     <div class="det-wrap"><div class="sec-t">Comm'è venuta?</div>
     <div class="slices" id="dRate">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=(r.rating||0)?'on':''}" aria-label="${n} su 5">${SLICE}</button>`).join('')}</div>
