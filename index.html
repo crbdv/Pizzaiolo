@@ -370,8 +370,8 @@ footer b{display:block;font-family:"Lilita One",Fredoka,sans-serif;font-size:21p
 .bp button{border:2px solid var(--char);border-radius:999px;background:transparent;color:var(--char);font:700 14px Fredoka,system-ui,sans-serif;padding:8px 16px;cursor:pointer}
 .bp button.on{background:var(--azzurro);color:var(--mozz)}
 /* catalogo farine */
-#flPick{margin-top:10px}
-#mixList{display:grid;gap:8px;margin-top:4px}
+.flp{margin-top:10px}
+.mxl{display:grid;gap:8px;margin-top:4px}
 .mx{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;border:2px solid var(--char);border-radius:13px;padding:8px 10px;background:var(--flour)}
 .mx b{display:block;font-size:14px;line-height:1.2}.mx small{display:block;font-size:12px;color:var(--steel)}
 .mx .pc{display:flex;align-items:center;gap:4px;font:700 15px Fredoka,system-ui,sans-serif}
@@ -382,7 +382,7 @@ footer b{display:block;font-family:"Lilita One",Fredoka,sans-serif;font-size:21p
 #flForm .flour-in,#flSearch{width:100%;margin:3px 0 0}#flSearch{margin-bottom:9px}
 .bd summary{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 12px;border:2px solid var(--char);border-radius:13px;background:var(--flour);font-weight:800;font-size:15px;cursor:pointer;list-style:none}.bd summary::-webkit-details-marker{display:none}
 .bd summary small{font:700 13px Fredoka,system-ui,sans-serif;color:var(--steel)}.bd[open] summary{background:var(--char);color:var(--mozz)}.bd[open] summary small{color:var(--flour)}.bd .fr{margin-top:7px}.bd[open]{margin-bottom:6px}
-.fl-h{font-size:13px;color:var(--steel);margin:0 0 8px}#flClose{grid-column:1/-1}#flBox[hidden]{display:none}#flBox .lbl{margin-top:8px}#flBox #flour{margin-top:12px}#flSum{overflow-wrap:anywhere}
+.fl-h{font-size:13px;color:var(--steel);margin:0 0 8px}#flClose{grid-column:1/-1}#flBox[hidden]{display:none}#flBox .lbl{margin-top:8px}#flBox #flour,#flBox #flourB{margin-top:12px}#flWB{margin:10px 0 0}#flBox .row-h{margin-top:10px}#flBlk[hidden],#flBlkB[hidden],#flWB[hidden],#flLbl[hidden]{display:none}.fl-for{text-align:center;font-weight:700;margin:-8px 0 10px}#tFlour{white-space:pre-line}#flSum{overflow-wrap:anywhere}
 .flsrc{max-height:46vh}.flsrc h5{font:700 19px "Lilita One",Fredoka,sans-serif;color:var(--tomato);margin:4px 0 0}
 
 .fr{display:grid;grid-template-columns:1fr 46px;gap:6px}.modal .fr .add{text-align:center;font-size:22px;padding:0;background:var(--limone);border-color:var(--char)}
@@ -401,11 +401,11 @@ footer b{display:block;font-family:"Lilita One",Fredoka,sans-serif;font-size:21p
 .fs-mp{margin-top:18px;border-left:4px solid var(--basil);background:#e8efe2;border-radius:10px;padding:10px 12px}#fs .fs-mp h3{margin-top:0}
 #fs ul{padding-left:18px}#fs li{margin:6px 0}#fs a{color:var(--azzurro);font-weight:700;overflow-wrap:anywhere}.fs-s{font-size:12.5px;color:var(--steel)}#fs .del{color:var(--tomato-d)}
 #fs #fsAdd{display:block;position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));width:100%;max-width:520px;margin-top:20px}#fs #fsAdd[hidden]{display:none}
-#flour[hidden],#flPick[hidden]{display:none}
+#flour[hidden],#flourB[hidden],.flp[hidden],.fl-for[hidden]{display:none}
 /* intestazioni: tutte maiuscole e in grassetto */
 h2,.row-h,.sched li.h,.ticket h3{text-transform:uppercase}
 .sched li.h{font-size:18px;font-weight:400}
-.board>.lbl,.pre-head>.lbl,.sched>.lbl,.kinds-h,#flBox>.lbl,#tune>.lbl{font-size:15.5px;font-weight:700;letter-spacing:.4px}
+.board>.lbl,.pre-head>.lbl,.sched>.lbl,.kinds-h,#flLbl,#tune>.lbl{font-size:15.5px;font-weight:700;letter-spacing:.4px}
 .tune span{font-size:15.5px;font-weight:700!important;letter-spacing:.4px!important;text-transform:uppercase}
 .tune small{text-transform:none}
 .two .lbl,.fridge .lbl,.dial .lbl,.dims .lbl{font-size:13px;font-weight:700}
@@ -684,7 +684,7 @@ button:focus:not(:focus-visible){outline:none}
     </div>
 
     <div class="board" id="timeBoard">
-      <span class="lbl" data-info="tempo">Quanto tiempo tenite?</span>
+      <span class="lbl" data-info="tempo">Quanto tiempo tiene?</span>
       <div id="timeDirect">
         <div class="two">
           <div><span class="lbl">Gradi 'n cucina</span><div class="num"><button data-step="temp:-1" aria-label="meno gradi">−</button><input id="temp" type="number" inputmode="numeric" aria-label="Temperatura ambiente in gradi"><button data-step="temp:1" aria-label="più gradi">+</button></div></div>
@@ -702,13 +702,24 @@ button:focus:not(:focus-visible){outline:none}
     </div>
 
     <div class="board tune-b">
-      <button class="tune" id="flTgl" aria-expanded="false" aria-controls="flBox"><span>Che farina tiene?<small id="flSum"></small></span><i aria-hidden="true"></i></button>
+      <button class="tune" id="flTgl" aria-expanded="false" aria-controls="flBox"><span>Che farina tieni?<small id="flSum"></small></span><i aria-hidden="true"></i></button>
       <div id="flBox" hidden>
-        <span class="lbl" data-info="farina">Una o nu mix</span>
-        <div id="mixList"></div>
-        <button class="btn ghost" id="flPick" type="button"></button>
+        <span class="lbl" id="flLbl" data-info="farina">Una o nu mix</span>
+        <div id="flBlkB" hidden>
+          <div class="row-h">1 · Pe' 'a biga</div>
+          <div class="mxl" id="mixListB"></div>
+          <button class="btn ghost flp" id="flPickB" type="button"></button>
+          <input class="flour-in" id="flourB" type="text" maxlength="80" placeholder="o scrive sulo 'o nomme" aria-label="Nome della farina della biga, scritto a mano" autocomplete="off">
+          <p class="fl-h" id="flWB" hidden></p>
+          <div class="stacco"><span>'o juorno doppo</span></div>
+        </div>
+        <div id="flBlk">
+          <div class="row-h" id="flHR" hidden>2 · Pe' 'o rinfresco</div>
+          <div class="mxl" id="mixList"></div>
+          <button class="btn ghost flp" id="flPick" type="button"></button>
+          <input class="flour-in" id="flour" type="text" maxlength="80" placeholder="o scrive sulo 'o nomme" aria-label="Nome della farina, scritto a mano" autocomplete="off">
+        </div>
         <div class="advice" id="advice" aria-live="polite" hidden></div>
-        <input class="flour-in" id="flour" type="text" maxlength="80" placeholder="o scrive sulo 'o nomme" aria-label="Nome della farina, scritto a mano" autocomplete="off">
       </div>
     </div>
     <div class="board tune-b">
@@ -810,7 +821,7 @@ button:focus:not(:focus-visible){outline:none}
   <button class="linkb del" id="pmDel" hidden>Jetta sta ricetta pronta</button>
 </div></div>
 <div class="modal" id="flModal"><div class="box pre-box" role="dialog" aria-modal="true" aria-labelledby="flT">
-  <h4 id="flT">'E farine</h4>
+  <h4 id="flT">'E farine</h4><p class="fl-for" id="flFor" hidden></p>
   <div id="flBrowse">
     <input class="flour-in" id="flSearch" type="search" placeholder="Cerca: marca, nome o W" autocomplete="off" aria-label="Cerca una farina">
     <p class="fl-h">Tocca 'o nomme pe' vedé 'a scheda, <b>+</b> pe' metterla.</p>
@@ -1029,7 +1040,13 @@ button:focus:not(:focus-visible){outline:none}
       : `${fmt(S.countN)} ${S.countN===1?'panetto':'panetti'} 'e ${fmt(S.ball)} g. Comme Dio comanda.`;
   }
 
+  // farina: 'flour' vale pe' 'o diretto e pe' 'o rinfresco, 'flourB' pe' 'a biga
+  const flourTxt=(x,sep)=>{ if(!+x.biga) return x.flour||''; const tutta=+x.biga>=100, B=x.flourB, R=tutta?'':x.flour;
+    return B===R||B==null&&R ? (R||'') : [B?'Biga: '+B:'', R?'Rinfresco: '+R:''].filter(Boolean).join(sep); };
+  const flourNow=sep=>flourTxt({biga:S.biga?S.bigaP:0,flour:S.flour,flourB:S.flourB},sep);
+
   function render(){
+    if(S.biga&&S.flourB==null&&S.flour){ S.flourB=S.flour; S.mixB=(S.mix||[]).map(f=>({...f})); } // primma vota: stessa farina p' 'e dduje
     const raw=autoYeast();
     // step 2 teglia
     $('L1').value=S.L1; $('L2').value=S.L2; $('ball').value=S.ball;
@@ -1107,8 +1124,8 @@ button:focus:not(:focus-visible){outline:none}
     } else {
       $('rPerLbl').textContent="Pe' panetto"; $('rP').textContent=g(r.per); $('rP2row').style.display='none';
     }
-    $('tFlour').textContent = S.flour ? 'Farina: '+S.flour : '';
-    if(document.activeElement!==$('flour')) $('flour').value=S.flour||'';
+    const fl=flourNow('\n'); $('tFlour').textContent = fl ? (fl.startsWith('Biga: ')||fl.startsWith('Rinfresco: ')?fl:'Farina: '+fl) : '';
+    ['flour','flourB'].forEach(k=>{ if(document.activeElement!==$(k)) $(k).value=S[k]||''; });
 
     const parts=[['Farina',r.flour,'#f3e3c1'],['Acqua',r.water,'#7fb3d8'],['Sale',r.salt,'#9a948c'],['Lievito',r.yeast,'#c9a24a']];
     if(r.oil) parts.push(['Olio',r.oil,'#8a9a2b']);
@@ -1124,7 +1141,7 @@ button:focus:not(:focus-visible){outline:none}
       ? `Pizza in teglia ${fmt(S.L1)}×${fmt(S.L2)} cm — ${tegliaTxt(S.nC,S.nR)}`
       : `Pizza napoletana — ${r.n} panetti da ${fmt(S.ball)} g`;
     const txt=`${head}
-${S.flour?'Farina: '+S.flour+'\n':''}Idratazione ${fmt(S.hyd)}% · Sale ${fmt(S.salt,1)}% · Lievito ${fmt(S.yeast,2)}%${S.auto&&!S.biga?` (${timeTxt(S)})`:''}${r.oil?` · Olio ${fmt(r.oilPct,1)}%`:''}
+${flourNow(' · ')?'Farina — '+flourNow(' · ')+'\n':''}Idratazione ${fmt(S.hyd)}% · Sale ${fmt(S.salt,1)}% · Lievito ${fmt(S.yeast,2)}%${S.auto&&!S.biga?` (${timeTxt(S)})`:''}${r.oil?` · Olio ${fmt(r.oilPct,1)}%`:''}
 
 ${r.biga?`Biga: ${fmt(r.biga.pct)}% della farina, idratazione ${fmt(r.biga.hyd)}%, lievito fisso 1%`+bigaRows(r.biga,r).map(([t,rows])=>`\n\n${t}\n`+rows.map(x=>x.join(': ')).join('\n')).join('')+`\n\nIn tutto\n`:''}Farina: ${g(r.flour)}
 Acqua: ${g(r.water)}
@@ -1138,7 +1155,7 @@ ${phases()?phases().list.filter(x=>x.length>1).map(x=>x[0]+': '+hm(x[2])).join('
     t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800);
   });
 
-  window.PZ = { S, bigaHTML, timeTxt, yeastFor, tegliaTxt, render, go, compute, g, gy, fmt, setMax:v=>{maxReached=v}, toast:(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);} };
+  window.PZ = { S, flourTxt, flourNow, bigaHTML, timeTxt, yeastFor, tegliaTxt, render, go, compute, g, gy, fmt, setMax:v=>{maxReached=v}, toast:(m)=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);} };
   // init
   if(S.type && S.step>1){ maxReached=S.step; } else { S.step=1; }
   render();
@@ -1267,8 +1284,8 @@ let lastTick=0;
 $('copy').addEventListener('click',()=>play('ding'));
 
 /* ---- farina ---- */
-$('flour').addEventListener('input',e=>{ PZ.S.flour=e.target.value.slice(0,80); PZ.S.mix=[]; PZ.render();
-  if(/ananas|pineapple/i.test(PZ.S.flour) && !e.target._ana){ e.target._ana=true; play('pernacchio'); PZ.toast("Ananas?! Ma che staje facenno? Chiamammo 'e carabiniere!"); } else if(!/ananas|pineapple/i.test(PZ.S.flour)) e.target._ana=false; });
+['','B'].forEach(k=>$('flour'+k).addEventListener('input',e=>{ const v=e.target.value.slice(0,80); setFl(k,v,[]); PZ.render();
+  if(/ananas|pineapple/i.test(v)&&!e.target._ana){ e.target._ana=true; play('pernacchio'); PZ.toast("Ananas?! Ma che staje facenno? Chiamammo 'e carabiniere!"); } else if(!/ananas|pineapple/i.test(v)) e.target._ana=false; }));
 
 /* ---- catalogo farine ----
    b marca · n nome · t tipo · W [min,max] · we = W non dichiarato, stimato da noi · p proteine % · P P/L
@@ -1339,42 +1356,59 @@ let myFl=LS.get('impastatrice-farine',[]); myFl=Array.isArray(myFl)?myFl.filter(
 const byW=w=>w<=220?[55,60]:w<=240?[58,62]:w<=280?[60,65]:w<=320?[65,70]:w<=360?[70,75]:w<=400?[73,78]:[75,80];
 const range=f=>f.a&&f.z?[f.a,f.z]:byW(f.w);
 const flName=f=>(f.b&&f.b!=='Generica'&&f.b!=='Toja'?f.b+' ':'')+f.n;
-const mix=()=>Array.isArray(PZ.S.mix)?PZ.S.mix.filter(okFl):[];
-function mixInfo(){
-  const m=mix(); if(!m.length) return null;
-  const avg=g=>m.reduce((t,f)=>t+g(f)*f.pct,0)/100;
-  return {w:Math.round(avg(f=>f.w)), lo:Math.round(avg(f=>range(f)[0])), hi:Math.round(avg(f=>range(f)[1])),
-    p:m.every(f=>f.p)?avg(f=>f.p):null, est:m.some(f=>f.e||!(f.a&&f.z))};
+const mix=k=>Array.isArray(PZ.S['mix'+k])?PZ.S['mix'+k].filter(okFl):[];
+const wavg=(l,g)=>l.reduce((t,x)=>t+g(x.f)*x.q,0);
+function info(l){ // l = [{f, q}] con le quote che sommano 1
+  return l.length ? {n:l.length, w:Math.round(wavg(l,f=>f.w)), lo:Math.round(wavg(l,f=>range(f)[0])), hi:Math.round(wavg(l,f=>range(f)[1])),
+    p:l.every(x=>x.f.p)?wavg(l,f=>f.p):null, est:l.some(x=>x.f.e||!(x.f.a&&x.f.z))} : null;
 }
-function setMix(m){ PZ.S.mix=m; PZ.S.flour=m.map(f=>flName(f)+(m.length>1?` ${f.pct}%`:'')).join(' + ').slice(0,80); PZ.render(); }
+const parts=(k,q)=>mix(k).map(f=>({f,q:f.pct/100*q}));
+function mixInfo(){ // tutta la farina dell'impasto; null se manca una delle due
+  const S=PZ.S; if(!S.biga) return info(parts('',1));
+  const b=S.bigaP/100; if(!mix('B').length||(b<1&&!mix('').length)) return null;
+  return info([...parts('B',b),...(b<1?parts('',1-b):[])]);
+}
+let slot=''; // casella per cui è aperto il catalogo
+function setFl(k,txt,m){ const S=PZ.S; if(S.biga&&k===''&&S.flourB==null){ S.flourB=''; S.mixB=[]; } S['flour'+k]=txt; S['mix'+k]=m; }
+function setMix(k,m){ setFl(k,m.map(f=>flName(f)+(m.length>1?` ${f.pct}%`:'')).join(' + ').slice(0,80),m); PZ.render(); }
 const even=m=>{ const q=Math.floor(100/m.length); m.forEach((f,i)=>f.pct=i?q:100-q*(m.length-1)); return m; };
 function addFl(f){
-  const m=mix().map(x=>({...x}));
+  const k=slot, m=mix(k).map(x=>({...x}));
   if(m.some(x=>x.n===f.n&&x.b===f.b)){ PZ.toast("Sta farina già ce sta"); return; }
   if(m.length>=4){ PZ.toast("Quatto farine abbastano!"); return; }
-  m.push({b:f.b,n:f.n,w:f.w,p:f.p,a:f.a,z:f.z,e:!f.a||f.as==='s'||f.as==='t'||!!f.we}); setMix(even(m)); closeFs(); $('flModal').classList.remove('on'); play('trill'); setTimeout(()=>$('advice').scrollIntoView({behavior:'smooth',block:'center'}),60); // fa vedé subito 'o cunsiglio
+  m.push({b:f.b,n:f.n,w:f.w,p:f.p,a:f.a,z:f.z,e:!f.a||f.as==='s'||f.as==='t'||!!f.we}); setMix(k,even(m)); closeFs(); $('flModal').classList.remove('on'); play('trill'); setTimeout(()=>(PZ.S.biga&&k==='B'?$('mixListB'):$('advice')).scrollIntoView({behavior:'smooth',block:'center'}),60); // fa vedé subito 'o cunsiglio
 }
-function step(i,d){ // cambia una quota e ridistribuisce le altre: il totale resta 100
-  const m=mix().map(x=>({...x})), v=Math.min(100-5*(m.length-1),Math.max(5,m[i].pct+d)), rest=100-v, old=100-m[i].pct;
+function step(k,i,d){ // cambia una quota e ridistribuisce le altre: il totale resta 100
+  const m=mix(k).map(x=>({...x})), v=Math.min(100-5*(m.length-1),Math.max(5,m[i].pct+d)), rest=100-v, old=100-m[i].pct;
   let left=rest; const others=m.map((_,j)=>j).filter(j=>j!==i);
-  others.forEach((j,k)=>{ m[j].pct = k===others.length-1 ? left : Math.max(0,Math.round(m[j].pct/(old||1)*rest)); left-=m[j].pct; });
-  m[i].pct=v; setMix(m); play('pizzico',d>0);
+  others.forEach((j,o)=>{ m[j].pct = o===others.length-1 ? left : Math.max(0,Math.round(m[j].pct/(old||1)*rest)); left-=m[j].pct; });
+  m[i].pct=v; setMix(k,m); play('pizzico',d>0);
+}
+function drawSlot(k){
+  const m=mix(k), L=$('mixList'+k);
+  $('flour'+k).hidden=!!m.length;
+  $('flPick'+k).textContent = m.length ? "+ Fa' nu mix cu n'ata farina" : !PZ.S.biga ? "Scigli 'a farina" : k ? "Scigli 'a farina d' 'a biga" : "Scigli 'a farina d' 'o rinfresco";
+  $('flPick'+k).hidden=m.length>=4;
+  L.innerHTML=m.map((f,i)=>`<div class="mx"><span class="nm" role="button" tabindex="0" data-fs="${i}"><b>${esc(flName(f))}</b><small>W ${f.w}${f.p?` · proteine ${PZ.fmt(f.p,1)}%`:''} · <u>scheda</u></small></span>${m.length>1?`<span class="pc"><button type="button" data-q="${i}:-5" aria-label="meno">−</button>${f.pct}%<button type="button" data-q="${i}:5" aria-label="più">+</button></span>`:'<span></span>'}<button type="button" data-rm="${i}" aria-label="Leva ${esc(flName(f))}">✕</button></div>`).join('');
+  L.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const [i,d]=b.dataset.q.split(':').map(Number); step(k,i,d); });
+  L.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const rest=mix(k).filter((_,j)=>j!==+b.dataset.rm); setMix(k,rest.length?even(rest.map(x=>({...x}))):[]); });
+  L.querySelectorAll('[data-fs]').forEach(b=>{ b.onclick=()=>{ const f=m[+b.dataset.fs]; openFs(DB.find(x=>x.b===f.b&&x.n===f.n)||myFl.find(x=>f.b==='Toja'&&x.n===f.n)||f,false); }; b.onkeydown=e=>{ if(e.key==='Enter') b.onclick(); }; });
 }
 function drawMix(){
-  const m=mix(), info=mixInfo();
-  $('flour').hidden=!!m.length;
-  $('flSum').textContent=PZ.S.flour?PZ.S.flour+(info?` · acqua cunsigliata ${info.lo}-${info.hi}%`:''):"facoltativo: 'e ddose venono bbone 'o stesso";
-  $('flPick').textContent = m.length ? "+ Fa' nu mix cu n'ata farina" : "Scigli 'a farina";
-  $('flPick').hidden=m.length>=4;
-  $('mixList').innerHTML=m.map((f,i)=>`<div class="mx"><span class="nm" role="button" tabindex="0" data-fs="${i}"><b>${esc(flName(f))}</b><small>W ${f.w}${f.p?` · proteine ${PZ.fmt(f.p,1)}%`:''} · <u>scheda</u></small></span>${m.length>1?`<span class="pc"><button type="button" data-q="${i}:-5" aria-label="meno">−</button>${f.pct}%<button type="button" data-q="${i}:5" aria-label="più">+</button></span>`:'<span></span>'}<button type="button" data-rm="${i}" aria-label="Leva ${esc(flName(f))}">✕</button></div>`).join('');
-  $('mixList').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ const [i,d]=b.dataset.q.split(':').map(Number); step(i,d); });
-  $('mixList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const rest=mix().filter((_,j)=>j!==+b.dataset.rm); setMix(rest.length?even(rest.map(x=>({...x}))):[]); });
-  $('mixList').querySelectorAll('[data-fs]').forEach(b=>{ b.onclick=()=>{ const f=m[+b.dataset.fs]; openFs(DB.find(x=>x.b===f.b&&x.n===f.n)||myFl.find(x=>f.b==='Toja'&&x.n===f.n)||f,false); }; b.onkeydown=e=>{ if(e.key==='Enter') b.onclick(); }; });
-  $('advice').hidden=!info; if(!info) return '';
-  const h=PZ.S.hyd, d=h<info.lo?info.lo-h:h>info.hi?h-info.hi:0;
-  const verdict = !d ? `Staje a ${h}%: dint' 'o cunsiglio.` : h<info.lo ? `Staje a ${h}%: ${d} punti sotto. 'A farina ne regge 'e cchiù.` : `Staje a ${h}%: ${d} punti sopra. Impasto appiccicuso: ce vonno mane esperte.`;
-  $('advice').innerHTML=`<strong>Acqua cunsigliata: ${info.lo}-${info.hi}%</strong>${verdict}<br><small>${m.length>1?'Mix':'Farina'} W ${info.w}${info.p?` · proteine ${PZ.fmt(info.p,1)}%`:''}. È sulo nu cunsiglio${info.est||m.length>1?' (stimato)':''}: 'a ricetta nun cagna.</small>`;
-  return d ? `Acqua ${h<info.lo?'sotto':'sopra'} 'o cunsigliato pe' sta farina (${info.lo}-${info.hi}%)` : `Acqua giusta pe' sta farina (${info.lo}-${info.hi}%)`;
+  const S=PZ.S, tutta=S.biga&&S.bigaP>=100, inf=mixInfo(), b=S.biga&&info(parts('B',1));
+  $('flBlkB').hidden=$('flHR').hidden=!S.biga; $('flBlk').hidden=tutta; $('flBlkB').querySelector('.stacco').hidden=tutta;
+  drawSlot(''); drawSlot('B');
+  $('flSum').textContent=PZ.flourNow(' · ')?PZ.flourNow(' · ')+(inf?` · acqua cunsigliata ${inf.lo}-${inf.hi}%`:''):S.biga?"facoltativo · una pe' 'a biga, una pe' 'o rinfresco":"facoltativo: 'e ddose venono bbone 'o stesso";
+  $('flWB').hidden=!(b&&b.w<280); if(b) $('flWB').textContent=`Chesta è W ${b.w}: pe' 'a biga 'e solito ce vo' cchiù forte, 'a W 280 'ncoppa.`;
+  const una=S.biga&&!inf&&(mix('B').length||mix('').length);
+  $('advice').hidden=!inf&&!una;
+  if(una) $('advice').innerHTML=`<strong>Acqua cunsigliata</strong>Scigli d' 'o catalogo pure 'a farina ${mix('B').length?"d' 'o rinfresco":"d' 'a biga"}: accussì 'a calcolo 'ncopp' a tutt' 'e ddoje.`;
+  if(!inf) return '';
+  const h=S.hyd, d=h<inf.lo?inf.lo-h:h>inf.hi?h-inf.hi:0;
+  const verdict = !d ? `Staje a ${h}%: dint' 'o cunsiglio.` : h<inf.lo ? `Staje a ${h}%: ${d} punti sotto. 'A farina ne regge 'e cchiù.` : `Staje a ${h}%: ${d} punti sopra. Impasto appiccicuso: ce vonno mane esperte.`;
+  const chi=S.biga?'Tutto \'o mpasto':inf.n>1?'Mix':'Farina';
+  $('advice').innerHTML=`<strong>Acqua cunsigliata: ${inf.lo}-${inf.hi}%</strong>${verdict}<br><small>${chi} W ${inf.w}${inf.p?` · proteine ${PZ.fmt(inf.p,1)}%`:''}. È sulo nu cunsiglio${inf.est||inf.n>1?' (stimato)':''}: 'a ricetta nun cagna.</small>`;
+  return d ? `Acqua ${h<inf.lo?'sotto':'sopra'} 'o cunsigliato pe' sta farina (${inf.lo}-${inf.hi}%)` : `Acqua giusta pe' sta farina (${inf.lo}-${inf.hi}%)`;
 }
 function drawList(){
   const q=$('flSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean), all=[...myFl.map(f=>({...f,b:'Toja'})),...DB];
@@ -1416,7 +1450,7 @@ window.addEventListener('popstate',()=>{ if($('fs').classList.contains('on')) hi
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeFs(); });
 $('fsBack').onclick=closeFs; $('fsAdd').onclick=()=>addFl(fsCur);
 const showForm=on=>{ $('flForm').hidden=!on; $('flBrowse').hidden=on; };
-$('flPick').onclick=()=>{ showForm(false); $('flSearch').value=''; drawList(); $('flModal').classList.add('on'); };
+['','B'].forEach(k=>$('flPick'+k).onclick=()=>{ slot=k; $('flFor').hidden=!PZ.S.biga; $('flFor').textContent=k?"pe' 'a biga":"pe' 'o rinfresco"; showForm(false); $('flSearch').value=''; drawList(); $('flModal').classList.add('on'); });
 $('flSearch').oninput=drawList;
 $('flNew').onclick=()=>{ $('flForm').reset(); showForm(true); };
 $('fnBack').onclick=()=>showForm(false);
@@ -1544,8 +1578,8 @@ const sameY=p=>{ const S=PZ.S; return house(p) ? S.auto : p.auto ? S.auto&&(p.bi
 function same(p){ const S=PZ.S; return near(S.hyd,p.hyd)&&near(S.salt,p.salt)&&sameY(p)&&near(S[oilKey()],oilOf(p))
   && (p.biga ? S.biga&&near(S.bigaP,p.biga)&&near(S.bigaH,p.bigaH) : !S.biga); }
 const doses=(p,noY)=>`${PZ.fmt(p.hyd)}% acqua · ${PZ.fmt(p.salt,1)}% sale${noY?'':` · ${PZ.fmt(p.yeast,2)}% lievito`}${oilOf(p)?` · ${PZ.fmt(oilOf(p),1)}% olio`:''}${p.biga?` · biga ${PZ.fmt(p.biga)}%`:''}`;
-const fromS=()=>{ const S=PZ.S; return {hyd:S.hyd,salt:S.salt,yeast:S.yeast,oil:S[oilKey()],biga:S.biga?S.bigaP:0,bigaH:S.bigaH,auto:!!S.auto,temp:S.temp,hours:S.hours,hoursR:S.hoursR||null,fridge:S.fridge,flour:S.flour||''}; };
-const fromRec=r=>({hyd:+r.hyd,salt:+r.salt,yeast:+r.yeast,oil:+r.oil||0,biga:+r.biga||0,bigaH:+r.bigaH||45,auto:!!r.auto,temp:r.temp,hours:r.hours,hoursR:r.hoursR||null,fridge:r.fridge,flour:r.flour||''});
+const fromS=()=>{ const S=PZ.S; return {hyd:S.hyd,salt:S.salt,yeast:S.yeast,oil:S[oilKey()],biga:S.biga?S.bigaP:0,bigaH:S.bigaH,auto:!!S.auto,temp:S.temp,hours:S.hours,hoursR:S.hoursR||null,fridge:S.fridge,flour:S.flour||'',flourB:S.biga?S.flourB||'':null}; };
+const fromRec=r=>({hyd:+r.hyd,salt:+r.salt,yeast:+r.yeast,oil:+r.oil||0,biga:+r.biga||0,bigaH:+r.bigaH||45,auto:!!r.auto,temp:r.temp,hours:r.hours,hoursR:r.hoursR||null,fridge:r.fridge,flour:r.flour||'',flourB:r.flourB??null});
 function drawPresets(){
   drawnMode=!!PZ.S.biga; $('presets').innerHTML=modePre().map(p=>`<button class="preset" data-pre="${esc(p.id)}" aria-pressed="false">${PIC[p.pic]||PIC.mine}${p.stick===true&&house(p)?STICK:''}<b>${esc(p.name)}</b><small>${PZ.fmt(p.hyd)}% acqua</small></button>`).join('');
   $('presets').querySelectorAll('.preset').forEach(b=>b.onclick=()=>usePreset(b.dataset.pre));
@@ -1556,7 +1590,7 @@ function usePreset(id){
   Object.assign(S,{hyd:p.hyd,salt:p.salt,preset:id,biga:!!p.biga});
   if(house(p)) S.auto=true; else { S.yeast=p.yeast; setTime(p); } S[oilKey()]=oilOf(p);
   if(p.biga){ S.bigaP=p.biga; S.bigaH=p.bigaH; }
-  if(p.flour){ if(p.flour!==S.flour) S.mix=[]; S.flour=p.flour; }
+  if(p.flour||p.flourB){ const fb=p.flourB??p.flour; if((p.flour||'')!==S.flour) S.mix=[]; S.flour=p.flour||''; if(p.biga&&fb!==S.flourB){ S.mixB=[]; S.flourB=fb; } }
   PZ.render(); play('trill');
 }
 function markPresets(){
@@ -1596,7 +1630,7 @@ $('pmNo').onclick=closePre;
 $('preModal').addEventListener('click',e=>{ if(e.target===$('preModal')) closePre(); });
 $('pmYes').onclick=()=>{
   const name=$('pmName').value.trim(); if(!name){ $('pmName').focus(); PZ.toast("E 'o nomme? Miettancello!"); return; }
-  const d=srcList[srcI].d, body={name,hyd:d.hyd,salt:d.salt,yeast:d.yeast,oil:d.oil,biga:d.biga,bigaH:d.bigaH,auto:d.auto,temp:d.temp,hours:d.hours,hoursR:d.hoursR||null,fridge:d.fridge,flour:d.flour||''};
+  const d=srcList[srcI].d, body={name,hyd:d.hyd,salt:d.salt,yeast:d.yeast,oil:d.oil,biga:d.biga,bigaH:d.bigaH,auto:d.auto,temp:d.temp,hours:d.hours,hoursR:d.hoursR||null,fridge:d.fridge,flour:d.flour||'',flourB:d.flourB??null};
   let p=mine.find(x=>x.id===editId);
   if(p) Object.assign(p,body); else { p=Object.assign({id:'p-'+Date.now().toString(36)},body); mine.push(p); }
   saveMine(); closePre(); if(PZ.S.type) usePreset(p.id); play('ding'); PZ.toast(`"${name}" sta pronta!`);
@@ -1620,7 +1654,7 @@ const INFO={
   biga:["<b>Diretto</b>: impasti tutto in una volta.","<b>'A biga</b>: la sera prima mescoli poco una parte di farina, acqua e lievito, e la lasci riposare coperta in frigo per 10-14 ore. Le <b>ore 'e crescita</b> sono quelle che passano dal rinfresco alla cottura. Il giorno dopo aggiungi il resto: è il rinfresco. Più lavoro, più sapore.","In <b>Aggiusta 'e dosi</b> scegli quanta farina va nella biga e quanta acqua darle. 'O Cunto ti separa le due dosi.","Il <b>lievito della biga è fisso</b>: 1% di fresco sulla farina della biga. Se cambi ore o lievito totale, cambia solo quello del rinfresco."],
   tempo:["Scrivi i gradi della cucina e le ore da quando impasti a quando inforni: nel riquadro giallo trovi quanto lievito mettere. Più tempo o più caldo, meno lievito.","<b>Fresco</b> è il cubetto, <b>secco</b> è la bustina: metti l'uno <b>o</b> l'altro, mai tutt'e due. Sotto 1 grammo serve un bilancino di precisione.","Se usi il frigo, segna a parte quelle ore. In <b>fore frigo</b> conta il tempo prima e dopo, anche quello per far tornare l'impasto a temperatura.","È una stima: guarda sempre l'impasto. Se cresce troppo in fretta, inforna prima o mettilo in frigo.","Con la biga: nella biga il lievito è l'1% della sua farina. Le ore che scegli sono quelle dopo il rinfresco."],
   fasi:["<b>Questi tempi sono un'indicazione</b>, non una regola: farina, temperatura e acqua li cambiano.","<b>Puntata</b>: il primo riposo, con l'impasto tutto intero. <b>Appretto</b>: il secondo, dopo aver fatto i panetti.","Il panetto è pronto quando si è allargato e si stende senza tornare indietro.","Come sono calcolati: senza frigo, circa un quarto delle ore in puntata e il resto in appretto (come nella pizza napoletana STG). Col frigo, circa un'ora di puntata, poi frigo, poi panetti fuori (come nella teglia alla romana).","<b>Con la biga</b>: prima la biga riposa coperta in frigo per 10-14 ore. Dopo il rinfresco scegli tu le ore fino al forno: meno ore, più lievito aggiunto nel rinfresco. È una stima. La puntata si può saltare."],
-  farina:["È facoltativo: se non la metti, la ricetta funziona lo stesso. Puoi sceglierne una, unirne fino a 4, crearne una tua o scrivere solo il nome.","Col catalogo compare l'<b>acqua consigliata</b>. È solo un consiglio: le dosi non cambiano. Per i mix è una media pesata, quindi una stima.","I valori vengono da schede e cataloghi trovati online e cambiano tra lotti: controlla il pacco.","La <b>W</b> sul pacco dice quanto è forte. Per lievitazioni lunghe, molta acqua o biga scegline una forte, da W 280 in su."],
+  farina:["È facoltativo: se non la metti, la ricetta funziona lo stesso. Puoi sceglierne una, unirne fino a 4, crearne una tua o scrivere solo il nome.","Con la <b>biga</b> ne scegli una (o un mix) per la biga e una per il rinfresco. L'acqua consigliata tiene conto di tutte e due, in proporzione.","Col catalogo compare l'<b>acqua consigliata</b>. È solo un consiglio: le dosi non cambiano. Per i mix è una media pesata, quindi una stima.","I valori vengono da schede e cataloghi trovati online e cambiano tra lotti: controlla il pacco.","La <b>W</b> sul pacco dice quanto è forte. Per lievitazioni lunghe, molta acqua o biga scegline una forte, da W 280 in su."],
   cunto:["Qui ci sono i grammi da pesare. Il lievito secco è in alternativa a quello fresco, non in aggiunta.","Le <b>percentuali</b> in fondo, che vedi aprendo Aggiusta 'e dosi, sono rispetto alla <b>farina</b>, come usano i pizzaioli: 70% di acqua vuol dire 70 g ogni 100 g di farina. Per questo la somma supera 100.","<b>Astipa</b> salva la ricetta nel quaderno, dove aggiungi voto, foto e appunti. <b>Copia</b> la prepara da incollare in un messaggio. <b>Accummincia 'a capo</b> torna alla scelta della pizza."]
 };
 // chiuse all'avvio e a ogni cambio pagina: si aprono solo toccando la "i"
@@ -1642,7 +1676,7 @@ $('saveRec').addEventListener('click',async()=>{
   if(!S.type) return;
   if(mode==='loading'||mode==='db-loading'){ PZ.toast("Aspè nu mumento, sto arapenno 'o quaderno…"); return; }
   const rec={ kind:'ricetta', createdAt:Date.now(), type:S.type, L1:S.L1, L2:S.L2, div:S.div, ball:S.ball,
-    count: S.type==='teglia'?S.nC+S.nR:S.countN, nC:S.nC, nR:S.nR, hyd:S.hyd, yeast:S.yeast, salt:S.salt, oil:r.oilPct, biga:S.biga?S.bigaP:0, bigaH:S.bigaH, auto:!!S.auto, temp:S.temp, hours:S.hours, hoursR:S.hoursR||null, fridge:S.fridge, flour:(S.flour||'').slice(0,80), mix:S.mix||[],
+    count: S.type==='teglia'?S.nC+S.nR:S.countN, nC:S.nC, nR:S.nR, hyd:S.hyd, yeast:S.yeast, salt:S.salt, oil:r.oilPct, biga:S.biga?S.bigaP:0, bigaH:S.bigaH, auto:!!S.auto, temp:S.temp, hours:S.hours, hoursR:S.hoursR||null, fridge:S.fridge, flour:(S.flour||'').slice(0,80), mix:S.mix||[], ...(S.biga?{flourB:(S.flourB||'').slice(0,80),mixB:S.mixB||[]}:{}),
     res:{ flour:Math.round(r.flour), water:Math.round(r.water), salt:+r.salt.toFixed(1), yeast:+r.yeast.toFixed(2), oil:+r.oil.toFixed(1), ...(r.biga?{bf:Math.round(r.biga.flour), bw:Math.round(r.biga.water), by:+r.biga.yeast.toFixed(2)}:{}), total:Math.round(r.total), per:Math.round(r.per) },
     notes:'', tags:[], rating:0, photos:[] };
   play('sizzle'); setTimeout(()=>play('tarantella'),900);
@@ -1659,7 +1693,7 @@ const DT = new Intl.DateTimeFormat('it-IT',{weekday:'short',day:'numeric',month:
 let openId=null;
 const tc = r => r.nC!=null ? [r.nC|0, r.nR|0] : (r.div===1.5 ? [0, r.count|0] : [r.count|0, 0]);
 const title = r => r.type==='teglia' ? `Teglia ${PZ.fmt(r.L1)}×${PZ.fmt(r.L2)} · ${PZ.tegliaTxt(...tc(r))}` : `Napoletana · ${r.count} × ${PZ.fmt(r.ball)} g`;
-const desc = r => `${r.hyd}% idr · ${PZ.fmt(r.yeast,2)}% liev · ${PZ.fmt(r.salt,1)}% sale${r.oil?` · ${PZ.fmt(+r.oil,1)}% olio`:''}${+r.biga?` · biga ${PZ.fmt(+r.biga)}%`:''}${r.auto&&!+r.biga?' · '+PZ.timeTxt(r):''}${r.flour?' · '+r.flour:''}`;
+const desc = r => `${r.hyd}% idr · ${PZ.fmt(r.yeast,2)}% liev · ${PZ.fmt(r.salt,1)}% sale${r.oil?` · ${PZ.fmt(+r.oil,1)}% olio`:''}${+r.biga?` · biga ${PZ.fmt(+r.biga)}%`:''}${r.auto&&!+r.biga?' · '+PZ.timeTxt(r):''}${PZ.flourTxt(r,' · ')?' · '+PZ.flourTxt(r,' · '):''}`;
 const SLICE = `<svg viewBox="0 0 40 40"><path d="M20 4 L36 34 Q20 40 4 34 Z" fill="#e2a34f" stroke="#2a1912" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 31 Q20 36 32 31 L20 9Z" fill="#c3311b"/><circle cx="19" cy="22" r="3" fill="#fffbf2"/><circle cx="24" cy="29" r="2.4" fill="#fffbf2"/><circle cx="15" cy="29" r="2" fill="#2e5b36"/></svg>`;
 const MINI = t => t==='teglia'
   ? `<svg viewBox="0 0 40 40"><rect x="3" y="9" width="34" height="24" rx="3" fill="#4a4442" stroke="#2a1912" stroke-width="2"/><rect x="6" y="12" width="28" height="18" rx="2" fill="#c3311b"/><circle cx="13" cy="18" r="2.5" fill="#fffbf2"/><circle cx="26" cy="24" r="3" fill="#fffbf2"/></svg>`
@@ -1760,7 +1794,7 @@ function renderDetail(r){
   if($('dAdd')) $('dAdd').onclick=()=>{ $('fileIn').dataset.id=r.id; $('fileIn').click(); };
   $('dPre').onclick=()=>openPre(null,r.id);
   $('dUse').onclick=()=>{
-    const S=PZ.S; Object.assign(S,{type:r.type,L1:r.L1,L2:r.L2,div:r.div,ball:r.ball,hyd:r.hyd,yeast:r.yeast,salt:r.salt,flour:r.flour||'',mix:r.mix||[]});
+    const S=PZ.S; Object.assign(S,{type:r.type,L1:r.L1,L2:r.L2,div:r.div,ball:r.ball,hyd:r.hyd,yeast:r.yeast,salt:r.salt,flour:r.flour||'',mix:r.mix||[]}); if(+r.biga){ S.flourB=r.flourB; S.mixB=r.mixB; }
     if(r.type==='teglia'){ const [c,x]=tc(r); S.nC=c; S.nR=x; if(c+x<1) S.nC=1; } else S.countN=r.count;
     S[r.type==='teglia'?'oilT':'oilN']=+r.oil||0; // ricette vecchie: senza olio
     S.biga=+r.biga>0; if(S.biga){ S.bigaP=+r.biga; S.bigaH=+r.bigaH||45; }
@@ -1848,10 +1882,10 @@ $('impIn').addEventListener('change',async e=>{
       for(const p of (Array.isArray(r.photos)?r.photos:[])){
         if(p && typeof p.d==='string' && p.d.startsWith('data:image/')){ const k='f-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); await IDB.put(k,await dataToBlob(p.d)); photos.push({k}); }
       }
-      recs.push(normTags(Object.assign({},r,{photos,notes:String(r.notes||'').slice(0,4000),flour:String(r.flour||'').slice(0,80)}))); n++;
+      recs.push(normTags(Object.assign({},r,{photos,notes:String(r.notes||'').slice(0,4000),flour:String(r.flour||'').slice(0,80)},r.flourB==null?{}:{flourB:String(r.flourB).slice(0,80)}))); n++;
     }
     (Array.isArray(j.pronte)?j.pronte:[]).filter(okPre).forEach(p=>{ if(allPre().some(x=>x.id===p.id)) return;
-      mine.push({id:p.id,name:p.name.slice(0,24),hyd:+p.hyd,salt:+p.salt,yeast:+p.yeast,oil:+p.oil||0,biga:+p.biga||0,bigaH:+p.bigaH||45,auto:!!p.auto&&TK.every(k=>Number.isFinite(p[k])),temp:+p.temp,hours:+p.hours,fridge:+p.fridge,flour:String(p.flour||'').slice(0,80)}); np++; });
+      mine.push({id:p.id,name:p.name.slice(0,24),hyd:+p.hyd,salt:+p.salt,yeast:+p.yeast,oil:+p.oil||0,biga:+p.biga||0,bigaH:+p.bigaH||45,auto:!!p.auto&&TK.every(k=>Number.isFinite(p[k])),temp:+p.temp,hours:+p.hours,fridge:+p.fridge,flour:String(p.flour||'').slice(0,80),flourB:p.flourB==null?null:String(p.flourB).slice(0,80)}); np++; });
     if(np) saveMine();
     saveLocal(); play('ding'); PZ.toast(!n&&np?`Fatto! ${np} ${np===1?'ricetta pronta turnata':'ricette pronte turnate'}`:n?`Fatto! ${n} ${n===1?'ricetta turnata':'ricette turnate'} 'into 'o quaderno`:'Nun ce stevano ricette nove');
   }catch(err){ console.error(err); PZ.toast("Stu file nun è nu quaderno d' 'o Pizzaiuolo"); }
