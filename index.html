@@ -46,7 +46,7 @@ body{
   padding-bottom:40px;
 }
 .num input,.ball,.ball b,.peek b,.fs-k b,.topbtn .cnt{font-family:"Lilita One",Fredoka,sans-serif!important;font-weight:400!important;letter-spacing:.3px}
-.num button,.kind b,.toggle button,.presets b,#sched b,.yans b,.ticket .val,.mx b,.mx .pc,.fr [data-i],.bd summary,.advice strong,.tune span,.fridge button,.rc b,.linkb,.btn.ghost,.topbtn{font-family:Fredoka,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:0}
+.num button,.kind b,.toggle button,.presets b,#sched b,.yans b,.ticket .val,.mx b,.mx .pc,.fr [data-i],.bd summary,.advice strong,.tune span,.rc b,.linkb,.btn.ghost,.topbtn{font-family:Fredoka,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:0}
 .tune small,.toggle button small,.fr small,.ball small,.ball span,.kind small{font-family:Fredoka,system-ui,sans-serif!important;font-weight:500!important;letter-spacing:0}
 /* ---------- panni stesi ---------- */
 .panni{display:block;width:100%;height:74px;margin-top:env(safe-area-inset-top)}
@@ -269,10 +269,8 @@ input[type=range]::-moz-range-thumb{width:40px;height:40px;border:0;background:u
 /* tiempo e temperatura */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
 .two .num button{width:42px}.two .lbl{letter-spacing:.6px}
-.fridge{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;align-items:center;margin-top:14px}
-.fridge .lbl{margin:0 4px 0 0;letter-spacing:.6px}
-.fridge button{border:2px solid var(--char);border-radius:999px;background:transparent;color:var(--char);font:700 14px Fredoka,system-ui,sans-serif;padding:9px 0;cursor:pointer;white-space:nowrap}
-.fridge button.on{background:var(--azzurro);color:var(--mozz)}
+#timeDirect:not(.biga) .two>:first-child{grid-column:1/-1}
+@media (max-width:359px){.two .num button{width:34px}.two .num input{font-size:19px;padding:0}.two .lbl{font-size:12px!important;letter-spacing:0}}
 .yans{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:var(--limone);border:2.5px solid var(--char);border-radius:16px;padding:12px 8px;margin-top:16px;text-align:center}
 #timeDirect[hidden]+.yans{margin-top:6px}
 .yans b{display:block;font-size:15px}
@@ -405,10 +403,11 @@ footer b{display:block;font-family:"Lilita One",Fredoka,sans-serif;font-size:21p
 /* intestazioni: tutte maiuscole e in grassetto */
 h2,.row-h,.sched li.h,.ticket h3{text-transform:uppercase}
 .sched li.h{font-size:18px;font-weight:400}
+.sched>.lbl{line-height:1.3}.sched>.lbl small{display:block;font:500 14px Fredoka,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--steel);white-space:nowrap}
 .board>.lbl,.pre-head>.lbl,.sched>.lbl,.kinds-h,#flLbl,#tune>.lbl{font-size:15.5px;font-weight:700;letter-spacing:.4px}
 .tune span{font-size:15.5px;font-weight:700!important;letter-spacing:.4px!important;text-transform:uppercase}
 .tune small{text-transform:none}
-.two .lbl,.fridge .lbl,.dial .lbl,.dims .lbl{font-size:13px;font-weight:700}
+.two .lbl,.dial .lbl,.dims .lbl{font-size:13px;font-weight:700}
 /* barra dosi sempre a vista */
 .peek{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(440px,calc(100% - 20px));display:grid;grid-template-columns:repeat(4,1fr);gap:2px 4px;border:3px solid var(--char);border-radius:18px;background:#fffdf7;color:var(--char);padding:8px 8px 5px;box-shadow:4px 4px 0 var(--char);z-index:8;cursor:pointer;font:600 12px Fredoka,system-ui,sans-serif}
 .peek[hidden]{display:none}
@@ -579,7 +578,7 @@ button:focus:not(:focus-visible){outline:none}
 
   <nav class="ribbon" aria-label="Passaggi">
     <button data-go="1" class="on">1 · Che pizza</button>
-    <button data-go="2" disabled>2 · Quante simmo?</button>
+    <button data-go="2" disabled>2 · Quanta pizza?</button>
     <button data-go="3" disabled>3 · 'A ricetta</button>
   </nav>
 
@@ -622,7 +621,7 @@ button:focus:not(:focus-visible){outline:none}
 
   <!-- STEP 2 teglia -->
   <section id="s2t">
-    <h2>Quante simmo?</h2>
+    <h2>Quanta pizza?</h2>
     <p class="sub">Dimme quant'è grossa 'a teglia e quanta ne faje pe' l'amice.</p>
     <div class="board">
       <span class="lbl" data-info="teglia">Misura 'a teglia</span>
@@ -650,10 +649,10 @@ button:focus:not(:focus-visible){outline:none}
 
   <!-- STEP 2 tonda -->
   <section id="s2n">
-    <h2>Quante simmo?</h2>
+    <h2>Quanta pizza?</h2>
     <p class="sub">Cunta 'e cumpagne: na pizza a testa, e una 'e cchiù pe' chi tene famme.</p>
     <div class="board" id="countDial">
-      <span class="lbl" id="countLbl">Quanta pizze?</span>
+      <span class="lbl" id="countLbl">Numero 'e pizze</span>
       <div class="num"><button data-step="count:-1" aria-label="meno">−</button><input id="count" type="number" inputmode="numeric" value="3"><button data-step="count:1" aria-label="più">+</button></div>
     </div>
     <div class="board">
@@ -689,8 +688,8 @@ button:focus:not(:focus-visible){outline:none}
         <div class="two">
           <div><span class="lbl">Gradi 'n cucina</span><div class="num"><button data-step="temp:-1" aria-label="meno gradi">−</button><input id="temp" type="number" inputmode="numeric" aria-label="Temperatura ambiente in gradi"><button data-step="temp:1" aria-label="più gradi">+</button></div></div>
           <div><span class="lbl" id="hoursL">Ore fore frigo</span><div class="num"><button data-step="hours:-1" aria-label="meno ore">−</button><input id="hours" type="number" inputmode="numeric" aria-label="Ore a temperatura ambiente"><button data-step="hours:1" aria-label="più ore">+</button></div></div>
+          <div class="fridge"><span class="lbl">Ore int' 'o frigo</span><div class="num"><button data-step="fridge:-1" aria-label="meno ore di frigo">−</button><input id="fridge" type="number" inputmode="numeric" aria-label="Ore in frigorifero, zero se non lo usi"><button data-step="fridge:1" aria-label="più ore di frigo">+</button></div></div>
         </div>
-        <div class="fridge" role="group" aria-label="Ore in frigorifero"><span class="lbl">Int' 'o frigo</span><button data-fr="0">No</button><button data-fr="24">24 h</button><button data-fr="48">48 h</button><button data-fr="72">72 h</button></div>
       </div>
       <div class="yans" aria-live="polite">
         <div><b>Fresco</b><strong id="yOut"></strong><span id="yPct"></span></div>
@@ -698,7 +697,7 @@ button:focus:not(:focus-visible){outline:none}
         <div><b>Secco</b><strong id="yOutD"></strong><span id="yPctD"></span></div>
       </div>
       <div class="ynote"><small id="yNote"></small><button class="linkb" id="yAuto" hidden>Calcolalo tu</button></div>
-      <div class="sched"><span class="lbl" data-info="fasi">'A pasta arreposa</span><div class="bp" id="bpTgl" role="group" aria-label="Puntata dopo il rinfresco" hidden><span>Puntata dopp' 'o rinfresco?</span><button data-pu="1">Sì</button><button data-pu="0">No</button></div><ol id="sched"></ol><small id="schedNote"></small></div>
+      <div class="sched"><span class="lbl" data-info="fasi"><span>Pe' fà 'e ccose bbone ce vo' 'o tiempo <small>(manco troppo assaje)</small></span></span><div class="bp" id="bpTgl" role="group" aria-label="Puntata dopo il rinfresco" hidden><span>Puntata dopp' 'o rinfresco?</span><button data-pu="1">Sì</button><button data-pu="0">No</button></div><ol id="sched"></ol><small id="schedNote"></small></div>
     </div>
 
     <div class="board tune-b">
@@ -890,14 +889,14 @@ button:focus:not(:focus-visible){outline:none}
   $('restart').addEventListener('click',()=>{ S.type=null; maxReached=1; go(1); });
 
   /* ---------- steppers ---------- */
-  const limits = { L1:[5,200], L2:[5,200], ball:[100,600], count:[1,99], nC:[0,99], nR:[0,99], temp:[10,35], hours:[1,48] };
+  const limits = { L1:[5,200], L2:[5,200], ball:[100,600], count:[1,99], nC:[0,99], nR:[0,99], temp:[10,35], hours:[1,48], fridge:[0,72] };
   function getVal(key){ if(key==='hours'&&S.biga) return hoursR(); return key==='count' ? (S.type==='teglia'?S.countT:S.countN) : S[key]; }
   function setVal(key,v){
     const [lo,hi]=limits[key]; if(isNaN(v)) return;
     v=Math.min(hi,Math.max(lo,v));
     if(key==='count'){ if(S.type==='teglia') S.countT=Math.round(v); else S.countN=Math.round(v); }
     else if(key==='nC'||key==='nR'){ S[key]=Math.round(v); if(S.nC+S.nR<1) S[key]=1; }
-    else if(key==='temp'||key==='hours'){ S[key==='hours'&&S.biga?'hoursR':key]=Math.round(v); S.auto=true; }
+    else if(key==='temp'||key==='hours'||key==='fridge'){ S[key==='hours'&&S.biga?'hoursR':key]=Math.round(v); S.auto=true; }
     else S[key]=v;
     render();
   }
@@ -925,7 +924,7 @@ button:focus:not(:focus-visible){outline:none}
   document.addEventListener('pointerleave',stopHold);
   document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('pointerleave',stopHold));
 
-  ['L1','L2','ball','count','nC','nR','temp','hours'].forEach(k=>{
+  ['L1','L2','ball','count','nC','nR','temp','hours','fridge'].forEach(k=>{
     $(k).addEventListener('change',e=>setVal(k, parseFloat(e.target.value.replace(',','.'))));
   });
 
@@ -941,7 +940,6 @@ button:focus:not(:focus-visible){outline:none}
   /* ---------- sliders ---------- */
   const rng = { hyd:'hyd', yeast:'yeast', salt:'salt' };
   Object.keys(rng).forEach(k=>$(k).addEventListener('input',e=>{S[k]=+e.target.value; if(k==='yeast') S.auto=false; render();}));
-  document.querySelectorAll('[data-fr]').forEach(b=>b.addEventListener('click',()=>{ S.fridge=+b.dataset.fr; S.auto=true; render(); }));
   document.querySelectorAll('[data-pu]').forEach(b=>b.addEventListener('click',()=>{ S.noPu=b.dataset.pu==='0'; render(); }));
   $('yAuto').addEventListener('click',()=>{ S.auto=true; render(); });
   $('oil').addEventListener('input',e=>{ S[oilKey()]=+e.target.value; render(); });
@@ -1033,7 +1031,7 @@ button:focus:not(:focus-visible){outline:none}
   }
 
   function syncRecipe(){
-    $('countLbl').textContent = 'Quanta pizze?';
+    $('countLbl').textContent = "Numero 'e pizze";
     $('countDial').style.display = S.type==='teglia' ? 'none' : '';
     $('s3sub').textContent = S.type==='teglia'
       ? `Teglia ${fmt(S.L1)}×${fmt(S.L2)} cm: ${tegliaTxt(S.nC,S.nR)}.`
@@ -1098,9 +1096,8 @@ button:focus:not(:focus-visible){outline:none}
     $('rO').textContent=gy(r.oil); $('rOrow').style.display = r.oil?'':'none';
     $('rY').textContent=gy(r.yeast);
     $('rYd').textContent=gy(r.yeast/3);
-    $('temp').value=S.temp; $('hours').value=S.biga?hoursR():S.hours; $('hoursL').textContent=S.biga?"Ore 'e crescita":'Ore fore frigo'; $('timeDirect').classList.toggle('biga',!!S.biga); $('bpTgl').hidden=!S.biga;
+    $('temp').value=S.temp; $('fridge').value=S.fridge||0; $('hours').value=S.biga?hoursR():S.hours; $('hoursL').textContent=S.biga?"Ore 'e crescita":'Ore fore frigo'; $('timeDirect').classList.toggle('biga',!!S.biga); $('bpTgl').hidden=!S.biga;
     document.querySelectorAll('[data-pu]').forEach(b=>{ const on=(b.dataset.pu==='0')===!!S.noPu; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); $('yAuto').hidden=S.auto;
-    document.querySelectorAll('[data-fr]').forEach(b=>{ const on=+b.dataset.fr===S.fridge; b.classList.toggle('on',on&&S.auto); b.setAttribute('aria-pressed',on&&S.auto); });
     $('yOut').textContent=gy(r.yeast);
     $('yOutD').textContent=gy(r.yeast/3);
     $('yPct').textContent=`${fmt(S.yeast,2)}% d' 'a farina`; $('yPctD').textContent=`${fmt(S.yeast/3,2)}% d' 'a farina`;
