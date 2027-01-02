@@ -403,6 +403,9 @@ footer b{display:block;font-family:"Lilita One",Fredoka,sans-serif;font-size:21p
 /* intestazioni: tutte maiuscole e in grassetto */
 h2,.row-h,.sched li.h,.ticket h3{text-transform:uppercase}
 .sched li.h{font-size:18px;font-weight:400}
+.calc{margin-top:10px}.calc summary{display:flex;align-items:center;min-height:44px;padding:0 12px;border:2px solid var(--char);border-radius:12px;background:var(--mozz);font-weight:700;cursor:pointer;list-style:none}.calc summary::-webkit-details-marker{display:none}.calc summary::after{content:"+";margin-left:auto;font-size:20px}.calc[open] summary::after{content:"−"}
+.calc p{margin-top:10px}.calc ul{padding-left:18px;margin:6px 0}.sched .calc li{display:list-item;border:0;background:none;padding:0;margin:5px 0;border-radius:0}.calc a{color:var(--azzurro);font-weight:700}.calc .frm{background:var(--mozz);border-radius:10px;padding:8px 10px;font-weight:700}
+.calc table{width:100%;border-collapse:collapse;margin-top:10px}.calc th,.calc td{text-align:left;padding:5px 4px;border-bottom:1.5px solid rgba(42,25,18,.18)}
 .sched>.lbl{line-height:1.3}.sched>.lbl small{display:block;font:500 14px Fredoka,system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--steel);white-space:nowrap}
 .board>.lbl,.pre-head>.lbl,.sched>.lbl,.kinds-h,#flLbl,#tune>.lbl{font-size:15.5px;font-weight:700;letter-spacing:.4px}
 .tune span{font-size:15.5px;font-weight:700!important;letter-spacing:.4px!important;text-transform:uppercase}
@@ -961,29 +964,63 @@ button:focus:not(:focus-visible){outline:none}
   const timeTxt=o=>`${fmt(o.hours)} h a ${fmt(o.temp)}°${o.fridge?` + ${fmt(o.fridge)} h 'int' 'o frigo`:''}`;
 
   /* ---------- puntata e appretto ----------
-     Senza frigo: un quarto in puntata, il resto in appretto (STG pizza napoletana: 2 h + 4-6 h).
-     Col frigo: 1 h di puntata, frigo in massa, poi appretto (disciplinare teglia alla romana: circa 1 h, frigo, 3-4 h). */
+     L'appretto non cresce in proporzione alle ore: un panetto tenuto troppo a lungo si siede. Le ore in più vanno in puntata.
+     appretto = 5,25 h × (ore/8)^0,4 × gradi × farina × acqua, mai oltre 12 h (è una stima, tarata su questi riferimenti):
+     - STG/AVPN, 25°: 2 h + 4-6 h, panetti da usare entro 6 h
+     - 12 h a 20°: 7,5 + 4,5 (Doughminator) · 24 h a 20°: 18 + 6 (pizzamaking.com, topic 52259, sub)
+     - panetti a temperatura ambiente: 8-12 h il punto giusto, oltre si rilassano troppo (stesso topic, vtsteve)
+     - ogni grado in più accorcia di circa il 5% (finestre Doughminator a 20° e 24°, tabella sfidapizza 16-28°)
+     - più acqua matura prima (pizzamaking.com, topic 31884, sub); farina più forte regge di più (fattore nostro)
+     Frigo: puntata per gradi dal disciplinare della teglia alla romana, corretta per le ore di frigo (Doughminator). */
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), half=v=>Math.round(v*2)/2;
+  // W medio della farina scelta dal catalogo; null se non c'è
+  function flourW(){
+    const avg=m=>{ m=(Array.isArray(m)?m:[]).filter(f=>Number.isFinite(f.w)); return m.length?m.reduce((t,f)=>t+f.w*f.pct,0)/100:null; };
+    const r=avg(S.mix); if(!S.biga) return r;
+    const b=avg(S.mixB), q=S.bigaP/100; return q>=1?b : b&&r ? b*q+r*(1-q) : null;
+  }
+  function maxApp(H){ // ore di appretto che il panetto regge bene, su H ore fuori frigo
+    const W=flourW();
+    return Math.min(12, 5.25*Math.pow(Math.max(H,1)/8,.4)*Math.exp(-.055*(S.temp-21))*(W?clamp(1+(W-280)/400,.85,1.2):1)*clamp(1-(S.hyd-65)/100,.85,1.05));
+  }
+  // forza che serve per durata (PizzaDose per le ore fuori frigo, Dough Academy per il frigo)
+  function needW(H,fr){ const e=H*speed(S.temp)/speed(21); return Math.max(e<=10?0:e<=16?260:e<=24?320:380, !fr?0:fr<=24?260:300); }
   const hm=h=>{ if(typeof h==='string') return h; const m=Math.round(h*60), a=Math.floor(m/60), b=m%60; return a?`${a} h${b?' '+b:''}`:`${b} min`; };
   // ore tra rinfresco e forno: se non le scegli, dipendono dai gradi
   function hoursR(){ if(S.hoursR) return S.hoursR; const T=S.temp; return (T>=26?2.5:T>=23?4:T>=19?5:7) - (S.noPu?(T>=26?.5:1):0); }
   function phases(){
     if(S.biga){
       // dopo il rinfresco le ore dipendono dai gradi della cucina
-      const H=hoursR(), pu=S.noPu?0:Math.min(S.temp>=26?.5:1,H/2), ap=H-pu;
+      const H=hoursR(), top=maxApp(H), p0=Math.min(S.temp>=26?.5:1,H/2), ap=S.noPu?H:Math.max(.5,half(Math.min(H-p0,top))), pu=H-ap;
       const list=[["1 · 'A biga"],['Biga in frigo','appena impastata, cupierta','10-14 h'],["2 · Doppo 'o rinfresco"]];
       if(pu) list.push(['Puntata',"dopp' 'o rinfresco, tutto 'nzieme",pu]);
       list.push(['Appretto', pu?'staglio e panetti':"staglio subito dopp' 'o rinfresco, a panetti",ap]);
       const solo=yeastFor(S.temp,H,0) <= S.bigaP/100;
+      if(ap>top+1) return {list,note:`Appretto troppo luongo: 'e panette se ponno assettà. Miette 'a puntata, o scinne a ${fmt(half(top),half(top)%1?1:0)} h.`};
+      // ore che copre il solo lievito della biga (il modello alla rovescia): molto oltre, l'impasto passa di lievitazione
+      const hB=12*Math.pow(S.bigaP/100/(3*.048),-1/1.6)*speed(21.1)/speed(S.temp);
+      if(H>hB*1.3) return {list,note:`'O lievito d' 'a biga abbasta pe' circa ${fmt(Math.max(1,hB))} h a ${S.temp}°: cu ${fmt(H)} h 'a pasta rischia 'e cedere. Miette meno ore.`};
       return {list,note: S.auto&&solo ? "Pe' tutte st'ore abbasta 'o lievito d' 'a biga. Tiempe indicativi: guarda 'o panetto." : `Tiempe indicativi a ${S.temp}°: guarda sempre 'o panetto.`};
     }
     if(!S.auto) return null;
-    const pu = S.fridge ? Math.min(1,S.hours/2) : Math.max(.5,Math.round(S.hours/4*2)/2);
-    const ap = Math.max(0,S.hours-pu);
-    const list=[['Puntata','tutto \'nzieme, cupierto',pu]];
-    if(S.fridge) list.push(["'O frigo",'ancora tutto \'nzieme, a 4°',S.fridge]);
-    list.push(['Appretto', S.fridge?'staglio e panetti fore frigo':'dopp\' \'o staglio, a panetti',ap]);
-    const min = S.fridge?3:4;
-    const note = ap<min ? `Appretto curto: 'a pasta può tirà arreto. Miettece almeno ${min} h (cchiù ore fore frigo).` : "Tiempe indicativi: guarda sempre 'o panetto.";
+    const H=S.hours, fr=S.fridge, W=flourW(), list=[]; let pu, ap, massa=0;
+    if(fr){
+      const base=S.temp>=24?.5:S.temp>=21?1:S.temp>=18?1.5:2;
+      pu=Math.min(H/2, fr<12?base+1:fr>48?Math.max(.5,base-.5):base);
+      const rest=H-pu; ap=rest<=maxApp(8)+.5?rest:Math.floor(maxApp(8)*2)/2; massa=rest-ap; // l'avanzo resta in massa, fuori frigo, prima dello staglio
+      list.push(['Puntata',"tutto 'nzieme, cupierto",pu],["'O frigo","ancora tutto 'nzieme, a 4°",fr]);
+      if(massa) list.push(['Fore frigo',"ancora tutto 'nzieme, a scarfarse",massa]);
+      list.push(['Appretto','staglio e panetti fore frigo',ap]);
+    } else {
+      ap=Math.max(.5,half(Math.min(H-Math.max(.5,H/4),maxApp(H)))); pu=H-ap;
+      list.push(['Puntata',"tutto 'nzieme, cupierto",pu],['Appretto',"dopp' 'o staglio, a panetti",ap]);
+    }
+    const min=fr?2:3, need=needW(H,fr);
+    const note = ap<min ? `Appretto curto: 'a pasta può tirà arreto. Miettece cchiù ore fore frigo.`
+      : need>=380&&!fr ? "Troppe ore ô ccavero: 'a pasta rischia 'e cedere. Meglio nu poco 'e frigo."
+      : W&&W<need-10 ? `Pe' tutte st'ore 'a farina toja (W ${Math.round(W)}) è debole: ce vo' W ${need} o cchiù, o meno ore.`
+      : !W&&need>=320 ? `Pe' tutte st'ore ce vo' na farina forte, W ${need} o cchiù.`
+      : "Tiempe indicativi: guarda sempre 'o panetto.";
     return {list,note};
   }
 
@@ -1650,7 +1687,7 @@ const INFO={
   dosi:["Tutte le percentuali si calcolano sulla farina: 65% di acqua vuol dire 650 g per 1 kg di farina.","<b>Acqua</b>: di più dà un impasto più leggero ma più appiccicoso. <b>Sale</b>: di solito 2,5-3%. <b>Olio</b>: ammorbidisce e fa croccante in teglia; nella napoletana non ci va.","<b>Lievito</b>: se muovi il cursore vale il tuo valore e il calcolo automatico si ferma. Per riaccenderlo tocca <b>Calcolalo tu</b>.","Il peso totale dell'impasto non cambia mai: si ridistribuiscono gli ingredienti."],
   biga:["<b>Diretto</b>: impasti tutto in una volta.","<b>'A biga</b>: la sera prima mescoli poco una parte di farina, acqua e lievito, e la lasci riposare coperta in frigo per 10-14 ore. Le <b>ore 'e crescita</b> sono quelle che passano dal rinfresco alla cottura. Il giorno dopo aggiungi il resto: è il rinfresco. Più lavoro, più sapore.","In <b>Aggiusta 'e dosi</b> scegli quanta farina va nella biga e quanta acqua darle. 'O Cunto ti separa le due dosi.","Il <b>lievito della biga è fisso</b>: 1% di fresco sulla farina della biga. Se cambi ore o lievito totale, cambia solo quello del rinfresco."],
   tempo:["Scrivi i gradi della cucina e le ore da quando impasti a quando inforni: nel riquadro giallo trovi quanto lievito mettere. Più tempo o più caldo, meno lievito.","<b>Fresco</b> è il cubetto, <b>secco</b> è la bustina: metti l'uno <b>o</b> l'altro, mai tutt'e due. Sotto 1 grammo serve un bilancino di precisione.","Se usi il frigo, segna a parte quelle ore. In <b>fore frigo</b> conta il tempo prima e dopo, anche quello per far tornare l'impasto a temperatura.","È una stima: guarda sempre l'impasto. Se cresce troppo in fretta, inforna prima o mettilo in frigo.","Con la biga: nella biga il lievito è l'1% della sua farina. Le ore che scegli sono quelle dopo il rinfresco."],
-  fasi:["<b>Questi tempi sono un'indicazione</b>, non una regola: farina, temperatura e acqua li cambiano.","<b>Puntata</b>: il primo riposo, con l'impasto tutto intero. <b>Appretto</b>: il secondo, dopo aver fatto i panetti.","Il panetto è pronto quando si è allargato e si stende senza tornare indietro.","Come sono calcolati: senza frigo, circa un quarto delle ore in puntata e il resto in appretto (come nella pizza napoletana STG). Col frigo, circa un'ora di puntata, poi frigo, poi panetti fuori (come nella teglia alla romana).","<b>Con la biga</b>: prima la biga riposa coperta in frigo per 10-14 ore. Dopo il rinfresco scegli tu le ore fino al forno: meno ore, più lievito aggiunto nel rinfresco. È una stima. La puntata si può saltare."],
+  fasi:["<b>Questi tempi sono un'indicazione</b>, non una regola: farina, temperatura e acqua li cambiano.","<b>Puntata</b>: il primo riposo, con l'impasto tutto intero. <b>Appretto</b>: il secondo, dopo aver fatto i panetti.","Il panetto è pronto quando si è allargato e si stende senza tornare indietro.","<b>Come sono divisi</b>: le ore in più vanno quasi tutte in puntata, perché un panetto tenuto troppo a lungo si siede. L'appretto si accorcia col caldo e con molta acqua, si allunga col freddo e con una farina forte.","<b>Con la biga</b>: prima la biga riposa coperta in frigo per 10-14 ore. Dopo il rinfresco scegli tu le ore fino al forno: meno ore, più lievito aggiunto nel rinfresco. È una stima. La puntata si può saltare. Il lievito fisso della biga copre circa 6 ore a 21° se metà della farina sta nella biga: molto oltre, la pasta rischia di cedere.","<details class='calc'><summary>Come li ho calcolati</summary><p><b>1. Si parte dall'appretto.</b> Un panetto tenuto troppo a lungo si siede, quindi l'appretto cresce poco: su 8 ore a 21° ne vale al massimo 5 e un quarto, e se le ore raddoppiano aumenta solo di circa un terzo.</p><p><b>2. Si corregge:</b></p><ul><li>gradi: circa 5% in meno per ogni grado sopra 21°, 5% in più per ogni grado sotto</li><li>acqua: 1% in meno per ogni punto sopra il 65%</li><li>farina del catalogo: da 15% in meno (debole) a 20% in più (molto forte), con W 280 come riferimento</li></ul><p><b>3. Il resto va in puntata.</b> Almeno un quarto delle ore è sempre puntata, e l'appretto non supera mai 12 ore.</p><p class='frm'>appretto = 5,25 × (ore ÷ 8)<sup>0,4</sup> × gradi × acqua × farina</p><table><tr><th>Ore a 21°</th><th>Puntata</th><th>Appretto</th></tr><tr><td>8</td><td>2 h 30</td><td>5 h 30</td></tr><tr><td>12</td><td>6 h</td><td>6 h</td></tr><tr><td>24</td><td>16 h</td><td>8 h</td></tr></table><p><b>Col frigo:</b> puntata di 2 ore sotto 18°, 1 e mezza fino a 20°, 1 fino a 23°, mezz'ora da 24° in su. Un'ora in più se il frigo è breve (meno di 12 ore), mezz'ora in meno se supera 48. Poi frigo, e alla fine al massimo circa 5 ore di appretto a 21°. Se avanzano ore, l'impasto resta prima intero.</p><p><b>Avvisi sulla farina:</b> fuori frigo W 260 oltre le 10 ore, 320 oltre le 16, e oltre le 24 meglio il frigo. In frigo W 260 fino a 24 ore, 300 oltre. Le ore contano di più se fa caldo.</p><p><b>Quanto fidarsi:</b> la formula è una stima nostra, tarata su queste fonti. Nessuna dà una regola unica, e la correzione per la farina è la meno documentata.</p><ul><li><a href='https://www.pizzanapoletana.org/images/file/Disciplinare_avpn.pdf' target='_blank' rel='noopener'>Disciplinare AVPN</a>: 2 h + 4-6 h a 25°</li><li><a href='https://laconfraternitadellapizza.net/documenti/Disciplinare-Autentica-Pizza-In-Teglia-Alla-Romana.pdf' target='_blank' rel='noopener'>Teglia alla romana</a>: puntata per gradi, frigo, appretto 3-4 h</li><li><a href='https://www.pizzamaking.com/forum/index.php?topic=52259.0' target='_blank' rel='noopener'>pizzamaking.com</a>: 18 h + 6 h a 20°; panetti 8-12 h, poi si rilassano troppo</li><li><a href='https://doughminator.com/it/guida/puntata-e-appretto-quando-perche-e-come-dividerli/' target='_blank' rel='noopener'>Doughminator</a>: 12 h a 20° = 7 h 30 + 4 h 30</li><li><a href='https://sfidapizza.it/puntata-staglio-appretto/' target='_blank' rel='noopener'>Sfida Pizza</a>: appretto più corto col caldo</li><li><a href='https://www.pizzadose.com/blog/stili-regionali/napoletana-verace-standard-avpn' target='_blank' rel='noopener'>PizzaDose</a> e <a href='https://www.doughacademy.it/lievitazione-in-frigo/' target='_blank' rel='noopener'>Dough Academy</a>: forza della farina per durata</li></ul></details>"],
   farina:["È facoltativo: se non la metti, la ricetta funziona lo stesso. Puoi sceglierne una, unirne fino a 4, crearne una tua o scrivere solo il nome.","Con la <b>biga</b> ne scegli una (o un mix) per la biga e una per il rinfresco. L'acqua consigliata tiene conto di tutte e due, in proporzione.","Col catalogo compare l'<b>acqua consigliata</b>. È solo un consiglio: le dosi non cambiano. Per i mix è una media pesata, quindi una stima.","I valori vengono da schede e cataloghi trovati online e cambiano tra lotti: controlla il pacco.","La <b>W</b> sul pacco dice quanto è forte. Per lievitazioni lunghe, molta acqua o biga scegline una forte, da W 280 in su."],
   cunto:["Qui ci sono i grammi da pesare. Il lievito secco è in alternativa a quello fresco, non in aggiunta.","Le <b>percentuali</b> in fondo, che vedi aprendo Aggiusta 'e dosi, sono rispetto alla <b>farina</b>, come usano i pizzaioli: 70% di acqua vuol dire 70 g ogni 100 g di farina. Per questo la somma supera 100.","<b>Astipa</b> salva la ricetta nel quaderno, dove aggiungi voto, foto e appunti. <b>Copia</b> la prepara da incollare in un messaggio. <b>Accummincia 'a capo</b> torna alla scelta della pizza."]
 };
@@ -1661,7 +1698,7 @@ document.querySelectorAll('[data-info]').forEach(el=>{
   const k=el.dataset.info, name=el.textContent.trim(), b=document.createElement('button'), box=document.createElement('div');
   b.type='button'; b.className='ibtn'; b.textContent='i'; b.setAttribute('aria-label','Informazioni: '+name);
   b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls','info-'+k);
-  box.className='info'; box.id='info-'+k; box.hidden=true; box.innerHTML=INFO[k].map(x=>`<p>${x}</p>`).join('');
+  box.className='info'; box.id='info-'+k; box.hidden=true; box.innerHTML=INFO[k].map(x=>x.startsWith('<details')?x:`<p>${x}</p>`).join('');
   el.append(b); (el.closest('.pre-head,.dr-head')||el).after(box);
   b.onclick=()=>{ const open=box.hidden; closeInfo();
     box.hidden=!open; b.setAttribute('aria-expanded',open); play('pop'); };
