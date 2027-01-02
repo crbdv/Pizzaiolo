@@ -910,13 +910,13 @@ button:focus:not(:focus-visible){outline:none}
 
   /* ---------- steppers ---------- */
   const limits = { L1:[5,200], L2:[5,200], ball:[100,600], count:[1,99], nC:[0,99], nR:[0,99], temp:[10,35], hours:[1,48], fridge:[0,72] };
-  function getVal(key){ if(key==='hours'&&S.biga) return hoursR(); return key==='count' ? (S.type==='teglia'?S.countT:S.countN) : S[key]; }
+  function getVal(key){ if(key==='hours') return hNow(); return key==='count' ? (S.type==='teglia'?S.countT:S.countN) : S[key]; }
   function setVal(key,v){
     const [lo,hi]=limits[key]; if(isNaN(v)) return;
     v=Math.min(hi,Math.max(lo,v));
     if(key==='count'){ if(S.type==='teglia') S.countT=Math.round(v); else S.countN=Math.round(v); }
     else if(key==='nC'||key==='nR'){ S[key]=Math.round(v); if(S.nC+S.nR<1) S[key]=1; }
-    else if(key==='temp'||key==='hours'||key==='fridge'){ S[key==='hours'&&S.biga?'hoursR':key]=Math.round(v); S.auto=true; }
+    else if(key==='temp'||key==='hours'||key==='fridge'){ S[key==='hours'&&S.biga?'hoursR':key]=Math.round(v); if(key==='hours') S.auto=true; } // lievito a mano: cu gradi e frigo s'adattano 'e ore
     else S[key]=v;
     render();
   }
@@ -978,7 +978,12 @@ button:focus:not(:focus-visible){outline:none}
     const raw = S.biga ? Math.max(S.bigaP/100, yeastFor(S.temp,hoursR(),0)) : yeastFor(S.temp,S.hours,S.fridge);
     S.yeast=Math.round(Math.min(3,Math.max(.01,raw))*100)/100; return raw;
   }
-  const timeTxt=o=>`${fmt(o.hours)} h a ${fmt(o.temp)}°${o.fridge?` + ${fmt(o.fridge)} h 'int' 'o frigo`:''}`;
+  // lievito miso a mano: il modello alla rovescia dà le ore fuori frigo che ci vogliono
+  const manRaw=()=>(12*Math.pow(S.yeast/(3*.048),-1/1.6)*speed(21.1)-(S.biga?0:S.fridge||0)*speed(4))/speed(S.temp);
+  const manH=()=>Math.min(48,Math.max(1,Math.round(manRaw()*2)/2));
+  const hNow=()=>S.biga?hoursR():S.auto?S.hours:manH();
+  const fH=h=>fmt(h,h%1?1:0);
+  const timeTxt=o=>`${fH(o.hours)} h a ${fmt(o.temp)}°${o.fridge?` + ${fmt(o.fridge)} h 'int' 'o frigo`:''}`;
 
   /* ---------- puntata e appretto ----------
      L'appretto non cresce in proporzione alle ore: un panetto tenuto troppo a lungo si siede. Le ore in più vanno in puntata.
@@ -1003,7 +1008,8 @@ button:focus:not(:focus-visible){outline:none}
   function needW(H,fr){ const e=H*speed(S.temp)/speed(21); return Math.max(e<=10?0:e<=16?260:e<=24?320:380, !fr?0:fr<=24?260:300); }
   const hm=h=>{ if(typeof h==='string') return h; const m=Math.round(h*60), a=Math.floor(m/60), b=m%60; return a?`${a} h${b?' '+b:''}`:`${b} min`; };
   // ore tra rinfresco e forno: se non le scegli, dipendono dai gradi
-  function hoursR(){ if(S.hoursR) return S.hoursR; const T=S.temp; return (T>=26?2.5:T>=23?4:T>=19?5:7) - (S.noPu?(T>=26?.5:1):0); }
+  function hoursR(){ if(!S.auto) return manH(); return planR(); }
+  function planR(){ if(S.hoursR) return S.hoursR; const T=S.temp; return (T>=26?2.5:T>=23?4:T>=19?5:7) - (S.noPu?(T>=26?.5:1):0); }
   function phases(){
     if(S.biga){
       // dopo il rinfresco le ore dipendono dai gradi della cucina
@@ -1015,16 +1021,18 @@ button:focus:not(:focus-visible){outline:none}
       if(ap>top+1.5) return {list,note:`Appretto troppo luongo: 'e panette se ponno assettà. Miette 'a puntata, o scinne a ${fmt(half(top),half(top)%1?1:0)} h.`};
       // ore che copre il solo lievito della biga (il modello alla rovescia): molto oltre, l'impasto passa di lievitazione
       const hB=12*Math.pow(S.bigaP/100/(3*.048),-1/1.6)*speed(21.1)/speed(S.temp);
-      if(H>hB*1.3) return {list,note:`'O lievito d' 'a biga abbasta pe' circa ${fmt(Math.max(1,hB))} h a ${S.temp}°: cu ${fmt(H)} h 'a pasta rischia 'e cedere. Miette meno ore.`};
+      if(H>hB*1.3) return {list,note:`'O lievito d' 'a biga abbasta pe' circa ${fmt(Math.max(1,hB))} h a ${S.temp}°: cu ${fH(H)} h 'a pasta rischia 'e cedere. Miette meno ore.`};
       return {list,note: S.auto&&solo ? "Pe' tutte st'ore abbasta 'o lievito d' 'a biga. Tiempe indicativi: guarda 'o panetto." : `Tiempe indicativi a ${S.temp}°: guarda sempre 'o panetto.`};
     }
-    if(!S.auto) return null;
-    const H=S.hours, fr=S.fridge, W=flourW(), top=maxApp(H);
+    const H=hNow(), fr=S.fridge, W=flourW(), top=maxApp(H);
     const ap=Math.max(.5,half(Math.min(H-Math.max(.5,H/4),top))), pu=H-ap;
     const list = fr ? [["'O frigo ❄️","appena 'mpastato, tutto 'nzieme, cupierto",fr],['Puntata',"fore frigo, ancora tutto 'nzieme",pu],['Appretto',"fore frigo, a panetti",ap]]
       : [['Puntata',"tutto 'nzieme, cupierto",pu],['Appretto',"dopp' 'o staglio, a panetti",ap]];
     const min=fr?2:3, need=needW(H,fr);
-    const note = ap<min&&ap<top-.5 ? `Appretto curto: 'a pasta può tirà arreto. Miettece cchiù ore fore frigo.`
+    const mr=S.auto?H:manRaw();
+    const note = mr<.75 ? (fr?"Troppo lievito pe' tutte st'ore 'e frigo: miettene 'e meno o accorcia 'o frigo.":"Troppo lievito: crescesse troppo ampressa. Miettene 'e meno.")
+      : mr>50 ? "Poco lievito: ce vonno cchiù 'e 48 h. Miettene nu poco 'e cchiù."
+      : ap<min&&ap<top-.5 ? `Appretto curto: 'a pasta può tirà arreto. Miettece cchiù ore fore frigo.`
       : need>=380&&!fr ? "Troppe ore ô ccavero: 'a pasta rischia 'e cedere. Meglio nu poco 'e frigo."
       : W&&W<need-10 ? `Pe' tutte st'ore 'a farina toja (W ${Math.round(W)}) è debole: ce vo' W ${need} o cchiù, o meno ore.`
       : !W&&need>=320 ? `Pe' tutte st'ore ce vo' na farina forte, W ${need} o cchiù.`
@@ -1125,6 +1133,7 @@ button:focus:not(:focus-visible){outline:none}
     $('bigaOpts').hidden=!S.biga;
     $('yLbl').textContent=S.biga?'Lievito fresco totale':'Lievito fresco';
     $('yHint').textContent=S.biga?`${fmt(yMin,2)}% sta già 'int' 'a biga (fisso) · ${S.yeast-yMin>.004?fmt(S.yeast-yMin,2)+"% 'o miette dint' 'o rinfresco":"dint' 'o rinfresco nun ce ne vo' cchiù"}`:"'ncoppa 'a farina · secco ≈ un terzo (ma 'o fresco è n'ata cosa)";
+    if(!S.auto) $('yHint').textContent=`Cu chistu lievito: circa ${fH(hNow())} h ${S.biga?"dopp' 'o rinfresco":'fore frigo'}${!S.biga&&S.fridge?` + ${fmt(S.fridge)} 'e frigo`:''}. 'E tiempe se so' adattate.`;
     $('oB').innerHTML=`${fmt(S.bigaP)}<small>%</small>`;
     $('oBH').innerHTML=`${fmt(S.bigaH)}<small>%</small>`;
     $('bHint').textContent = S.bigaP===100 ? "Tutta biga: ce vo' pacienza e braccia" : S.bigaP>=60 ? "Assaje biga: farina forte, me raccumanno" : "'ncoppa a tutt' 'a farina";
@@ -1141,22 +1150,22 @@ button:focus:not(:focus-visible){outline:none}
     $('rO').textContent=gy(r.oil); $('rOrow').style.display = r.oil?'':'none';
     $('rY').textContent=gy(r.yeast);
     $('rYd').textContent=gy(r.yeast/3);
-    $('temp').value=S.temp; $('fridge').value=S.fridge||0; $('hours').value=S.biga?hoursR():S.hours; $('hoursL').textContent=S.biga?"Ore 'e crescita":'Ore fore frigo'; $('timeDirect').classList.toggle('biga',!!S.biga); $('bpTgl').hidden=!S.biga;
-    document.querySelectorAll('[data-pu]').forEach(b=>{ const on=(b.dataset.pu==='0')===!!S.noPu; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); $('yAuto').hidden=S.auto;
+    $('temp').value=S.temp; $('fridge').value=S.fridge||0; $('hours').value=hNow(); $('hoursL').textContent=S.biga?"Ore 'e crescita":'Ore fore frigo'; $('timeDirect').classList.toggle('biga',!!S.biga); $('bpTgl').hidden=!S.biga;
+    document.querySelectorAll('[data-pu]').forEach(b=>{ const on=(b.dataset.pu==='0')===!!S.noPu; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); $('yAuto').hidden=S.auto; $('yAuto').textContent=`↺ Torna a ${fH(S.biga?planR():S.hours)} h`;
     $('yOut').textContent=gy(r.yeast);
     $('yOutD').textContent=gy(r.yeast/3);
     $('yPct').textContent=`${fmt(S.yeast,2)}% d' 'a farina`; $('yPctD').textContent=`${fmt(S.yeast/3,2)}% d' 'a farina`;
-    $('yNote').textContent = !S.auto ? "Miso a mano 'a te"
+    $('yNote').textContent = !S.auto ? `Lievito miso 'a te: ce vonno circa ${fH(hNow())} h ${S.biga?"dopp' 'o rinfresco":'fore frigo'}`
       : S.biga ? `${gy(r.biga.yeast)} 'int' 'a biga (fisso)${r.yeast-r.biga.yeast>.005?` + ${gy(r.yeast-r.biga.yeast)} dint' 'o rinfresco`:": dint' 'o rinfresco nun ce ne vo' cchiù"}`
       : raw>3 ? "Troppo ampressa: dalle cchiù ore" : raw<.02 ? "Troppe ore ô ccavero: miettela 'int' 'o frigo" : `Pe' ${timeTxt(S)}${S.fridge?` · ${fmt(S.hours+S.fridge)} h in tutto`:''}`;
-    $('tTime').textContent = S.auto&&!S.biga ? timeTxt(S) : ''; $('tTime').style.display=$('tTime').textContent?'':'none';
+    $('tTime').textContent = !S.biga ? timeTxt({...S,hours:hNow()}) : ''; $('tTime').style.display=$('tTime').textContent?'':'none';
     $('rBiga').innerHTML = r.biga ? bigaHTML(r.biga,r)+'<hr>' : ''; $('rTotH').hidden=!r.biga;
     $('bhHint').textContent = r.biga && r.biga.capped ? `L'acqua d' 'a ricetta nun abbasta: 'a biga se ferma a ${fmt(r.biga.hyd)}%` : "'ncoppa 'a farina d' 'a biga";
     $('byHint').textContent = r.biga ? `${gy(r.biga.yeast)} fresco (o ${gy(r.biga.yeast/3)} secco) 'ncopp' a ${g(r.biga.flour)} 'e farina. Nun se tocca: 'e ore cagnano sulo 'o lievito d' 'o rinfresco.` : '';
     $('rT').textContent=g(r.total);
     const f=phases();
     $('sched').innerHTML = f ? f.list.map(([n,d,h])=>h===undefined?`<li class="h">${n}</li>`:`<li><span><b>${n}</b><small>${d}</small></span><strong>${hm(h)}</strong></li>`).join('') : '';
-    $('schedNote').textContent = f ? f.note : "Lievito miso a mano: tocca «Calcolalo tu» pe' vedé 'e tiempe.";
+    $('schedNote').textContent = f ? f.note : '';
     $('rFasi').innerHTML = f ? '<hr>'+f.list.filter(x=>x.length>1).map(([n,,h])=>`<div class="row"><span class="nm">${n}</span><span class="dots"></span><span class="val">${hm(h)}</span></div>`).join('') : '';
     $('pkF').textContent=g(r.flour); $('pkW').textContent=g(r.water); $('pkS').textContent=gy(r.salt); $('pkY').textContent=gy(r.yeast);
     if(S.type==='teglia'){
@@ -1183,7 +1192,7 @@ button:focus:not(:focus-visible){outline:none}
       ? `Pizza in teglia ${fmt(S.L1)}×${fmt(S.L2)} cm — ${tegliaTxt(S.nC,S.nR)}`
       : `Pizza napoletana — ${r.n} panetti da ${fmt(S.ball)} g`;
     const txt=`${head}
-${flourNow(' · ')?'Farina — '+flourNow(' · ')+'\n':''}Idratazione ${fmt(S.hyd)}% · Sale ${fmt(S.salt,1)}% · Lievito ${fmt(S.yeast,2)}%${S.auto&&!S.biga?` (${timeTxt(S)})`:''}${r.oil?` · Olio ${fmt(r.oilPct,1)}%`:''}
+${flourNow(' · ')?'Farina — '+flourNow(' · ')+'\n':''}Idratazione ${fmt(S.hyd)}% · Sale ${fmt(S.salt,1)}% · Lievito ${fmt(S.yeast,2)}%${!S.biga?` (${timeTxt({...S,hours:hNow()})})`:''}${r.oil?` · Olio ${fmt(r.oilPct,1)}%`:''}
 
 ${r.biga?`Biga: ${fmt(r.biga.pct)}% della farina, idratazione ${fmt(r.biga.hyd)}%, lievito fisso 1%`+bigaRows(r.biga,r).map(([t,rows])=>`\n\n${t}\n`+rows.map(x=>x.join(': ')).join('\n')).join('')+`\n\nIn tutto\n`:''}Farina: ${g(r.flour)}
 Acqua: ${g(r.water)}
@@ -1615,7 +1624,7 @@ const near=(a,b)=>Math.abs(a-b)<1e-6;
 const house=p=>HOUSE.includes(p);
 const TK=['temp','hours','fridge'];
 // ore dopo il rinfresco: vuote = automatiche
-function setTime(p){ const S=PZ.S; S.auto=!!p.auto; if(p.auto){ TK.forEach(k=>{ if(Number.isFinite(p[k])) S[k]=p[k]; }); S.hoursR=p.hoursR||null; } }
+function setTime(p){ const S=PZ.S; S.auto=!!p.auto; TK.forEach(k=>{ if(Number.isFinite(p[k])) S[k]=p[k]; }); S.hoursR=p.hoursR||null; }
 const sameY=p=>{ const S=PZ.S; return house(p) ? S.auto : p.auto ? S.auto&&(p.biga||TK.every(k=>S[k]===p[k])) : !S.auto&&near(S.yeast,p.yeast); };
 function same(p){ const S=PZ.S; return near(S.hyd,p.hyd)&&near(S.salt,p.salt)&&sameY(p)&&near(S[oilKey()],oilOf(p))
   && (p.biga ? S.biga&&near(S.bigaP,p.biga)&&near(S.bigaH,p.bigaH) : !S.biga); }
@@ -1695,7 +1704,7 @@ const INFO={
   peso:["Se vuoi un peso diverso da quelli sopra, mettilo qui: da 100 a 600 g.","Quante pizze fare lo scegli nella pagina 3."],
   quaderno:["Qui trovi le ricette salvate con <b>Astipa</b>. Tocca una ricetta per darle un voto, segnare i problemi e aggiungere appunti e foto.","<b>Rifacimmola!</b> ricarica le stesse dosi. <b>Fanne na ricetta pronta</b> la trasforma in un tasto della pagina 3.","Tutto resta solo su questo telefono: ogni tanto usa <b>Esporta</b> per tenerne una copia, e <b>Importa</b> per riaverla."],
   preset:["Tocca una ricetta e le dosi si mettono da sole. Se non sai quale scegliere, vai con <b>Napulitan</b>.","Dopo puoi cambiare quello che vuoi in <b>Aggiusta 'e dosi</b>, dove trovi anche le percentuali: il tasto diventa tratteggiato, ma la ricetta originale resta com'era.","<b>+ Fanne una toja</b> crea un tasto tuo, dalle dosi di adesso o da una ricetta del quaderno. <b>Cagna</b> lo modifica o lo elimina."],
-  dosi:["Tutte le percentuali si calcolano sulla farina: 65% di acqua vuol dire 650 g per 1 kg di farina.","<b>Acqua</b>: di più dà un impasto più leggero ma più appiccicoso. <b>Sale</b>: di solito 2,5-3%. <b>Olio</b>: ammorbidisce e fa croccante in teglia; nella napoletana non ci va.","<b>Lievito</b>: se muovi il cursore vale il tuo valore e il calcolo automatico si ferma. Per riaccenderlo tocca <b>Calcolalo tu</b>.","Il peso totale dell'impasto non cambia mai: si ridistribuiscono gli ingredienti."],
+  dosi:["Tutte le percentuali si calcolano sulla farina: 65% di acqua vuol dire 650 g per 1 kg di farina.","<b>Acqua</b>: di più dà un impasto più leggero ma più appiccicoso. <b>Sale</b>: di solito 2,5-3%. <b>Olio</b>: ammorbidisce e fa croccante in teglia; nella napoletana non ci va.","<b>Lievito</b>: se muovi il cursore vale il tuo valore, e sono le ore ad adattarsi: le vedi in <b>Quanto tiempo tiene?</b>. Se poi cambi le ore, il lievito torna a calcolarsi da solo. <b>Torna a … h</b> annulla e rimette le ore di prima.","Il peso totale dell'impasto non cambia mai: si ridistribuiscono gli ingredienti."],
   biga:["<b>Diretto</b>: impasti tutto in una volta.","<b>'A biga</b>: la sera prima mescoli poco una parte di farina, acqua e lievito, e la lasci riposare coperta in frigo per 10-14 ore. Le <b>ore 'e crescita</b> sono quelle che passano dal rinfresco alla cottura. Il giorno dopo aggiungi il resto: è il rinfresco. Più lavoro, più sapore.","In <b>Aggiusta 'e dosi</b> scegli quanta farina va nella biga e quanta acqua darle. 'O Cunto ti separa le due dosi.","Il <b>lievito della biga è fisso</b>: 1% di fresco sulla farina della biga. Se cambi ore o lievito totale, cambia solo quello del rinfresco."],
   tempo:["Scrivi i gradi della cucina e le ore da quando impasti a quando inforni: nel riquadro giallo trovi quanto lievito mettere. Più tempo o più caldo, meno lievito.","<b>Fresco</b> è il cubetto, <b>secco</b> è la bustina: metti l'uno <b>o</b> l'altro, mai tutt'e due. Sotto 1 grammo serve un bilancino di precisione.","Se usi il frigo, segna a parte quelle ore. L'impasto va prima in frigo: in <b>fore frigo</b> conta il tempo dopo, anche quello per tornare a temperatura.","È una stima: guarda sempre l'impasto. Se cresce troppo in fretta, inforna prima o mettilo in frigo.","Con la biga: il suo riposo in frigo è fisso, 10-14 ore (col lucchetto), e il lievito è l'1% della sua farina. Le ore che scegli sono quelle dopo il rinfresco."],
   fasi:["<b>Questi tempi sono un'indicazione</b>, non una regola: farina, temperatura e acqua li cambiano.","<b>Puntata</b>: il primo riposo, con l'impasto tutto intero. <b>Appretto</b>: il secondo, dopo aver fatto i panetti.","Il panetto è pronto quando si è allargato e si stende senza tornare indietro.","<b>Come sono divisi</b>: le ore in più vanno quasi tutte in puntata, perché un panetto tenuto troppo a lungo si siede. L'appretto si accorcia col caldo e con molta acqua, si allunga col freddo e con una farina forte.","<b>Con la biga</b>: prima la biga riposa coperta in frigo per 10-14 ore. Dopo il rinfresco scegli tu le ore fino al forno: meno ore, più lievito aggiunto nel rinfresco. È una stima. La puntata si può saltare. Il lievito fisso della biga copre circa 6 ore a 21° se metà della farina sta nella biga: molto oltre, la pasta rischia di cedere.","<details class='calc'><summary>Come li ho calcolati</summary><p><b>1. Si parte dall'appretto.</b> Un panetto tenuto troppo a lungo si siede, quindi l'appretto cresce poco: su 8 ore a 21° vale 4 ore e mezza, e se le ore raddoppiano aumenta solo di circa un quinto.</p><p><b>2. Si corregge:</b></p><ul><li>gradi: circa 5% in meno per ogni grado sopra 21°, 5% in più per ogni grado sotto</li><li>acqua: 1% in meno per ogni punto sopra il 65%</li><li>farina del catalogo: da 10% in meno (debole) a 10% in più (molto forte), con W 280 come riferimento</li></ul><p><b>3. Il resto va in puntata.</b> Almeno un quarto delle ore è sempre puntata, e l'appretto non supera mai 7 ore.</p><p class='frm'>appretto = 4,5 × (ore ÷ 8)<sup>0,25</sup> × gradi × acqua × farina</p><table><tr><th>Ore a 21°</th><th>Puntata</th><th>Appretto</th></tr><tr><td>8</td><td>3 h 30</td><td>4 h 30</td></tr><tr><td>12</td><td>7 h</td><td>5 h</td></tr><tr><td>24</td><td>18 h</td><td>6 h</td></tr></table><p><b>Col frigo:</b> le ore fuori si dividono allo stesso modo. Il frigo viene prima, con l'impasto appena fatto e tutto intero: poi puntata, staglio e appretto. La puntata serve anche a far tornare l'impasto a temperatura.</p><p><b>Avvisi sulla farina:</b> fuori frigo W 260 oltre le 10 ore, 320 oltre le 16, e oltre le 24 meglio il frigo. In frigo W 260 fino a 24 ore, 300 oltre. Le ore contano di più se fa caldo.</p><p><b>Quanto fidarsi:</b> la formula è una stima nostra, tarata su queste fonti. Nessuna dà una regola unica, e la correzione per la farina è la meno documentata.</p><ul><li><a href='https://www.pizzanapoletana.org/images/file/Disciplinare_avpn.pdf' target='_blank' rel='noopener'>Disciplinare AVPN</a>: 2 h + 4-6 h a 25°, panetti da usare entro 6 h</li><li><a href='https://laconfraternitadellapizza.net/documenti/Disciplinare-Autentica-Pizza-In-Teglia-Alla-Romana.pdf' target='_blank' rel='noopener'>Teglia alla romana</a>: puntata, frigo, poi appretto 3-4 h</li><li><a href='https://www.pizzamaking.com/forum/index.php?topic=52259.0' target='_blank' rel='noopener'>pizzamaking.com</a>: 18 h + 6 h a 20°</li><li><a href='https://doughminator.com/it/guida/puntata-e-appretto-quando-perche-e-come-dividerli/' target='_blank' rel='noopener'>Doughminator</a>: 12 h a 20° = 7 h 30 + 4 h 30</li><li><a href='https://sfidapizza.it/puntata-staglio-appretto/' target='_blank' rel='noopener'>Sfida Pizza</a>: appretto più corto col caldo</li><li><a href='https://www.pizzadose.com/blog/stili-regionali/napoletana-verace-standard-avpn' target='_blank' rel='noopener'>PizzaDose</a> e <a href='https://www.doughacademy.it/lievitazione-in-frigo/' target='_blank' rel='noopener'>Dough Academy</a>: forza della farina per durata</li></ul></details>"],
